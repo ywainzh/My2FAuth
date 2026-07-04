@@ -1,0 +1,172 @@
+//! otpauth URI parsing and building.
+
+use url::Url;
+
+use crate::domain::account::{AccountDraft, OtpAlgorithm, OtpType};
+use crate::error::{AppError, Result};
+use crate::otp::base32::normalize_secret;
+
+/// Parses an otpauth URI into an account draft.
+pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Result<AccountDraft> {
+    let trimmed = uri.trim();
+    if trimmed.starts_with("steam://") {
+        let secret = trimmed.trim_start_matches("steam://");
+        return Ok(AccountDraft {
+            service: "Steam".to_string(),
+            account_name: "Steam".to_string(),
+            otp_type: OtpType::Steam,
+            secret: normalize_secret(secret),
+            algorithm: OtpAlgorithm::Sha1,
+            digits: 5,
+            period: Some(30),
+            counter: None,
+            uri: Some(trimmed.to_string()),
+            icon_mime: None,
+            icon_data: None,
+        });
+    }
+
+    let parsed = Url::parse(trimmed)?;
+    if parsed.scheme() != "otpauth" {
+        return Err(AppError::Validation("URI must use otpauth://".to_string()));
+    }
+
+    let path_type = parsed.host_str().unwrap_or_default();
+    let mut otp_type = match path_type.to_ascii_lowercase().as_str() {
+        "totp" => OtpType::Totp,
+        "hotp" => OtpType::Hotp,
+        "steam" => OtpType::Steam,
+        _ => return Err(AppError::Validation("unsupported otpauth type".to_string())),
+    };
+    if let Some(override_type) = otp_type_override {
+        otp_type = override_type;
+    }
+
+    let label = parsed
+        .path()
+        .trim_start_matches('/')
+        .split('/')
+        .last()
+        .unwrap_or_default();
+    let label = urlencoding::decode(label)
+        .map_err(|error| AppError::Validation(format!("invalid URI label: {error}")))?
+        .to_string();
+
+    if label.is_empty() {
+        return Err(AppError::Validation("otpauth URI label is required".to_string()));
+    }
+
+    let query: std::collections::HashMap<String, String> =
+        parsed.query_pairs().into_owned().collect();
+    let issuer = query.get("issuer").cloned();
+    let (service, account_name) = split_label(&label, issuer.as_deref());
+    let service = issuer.unwrap_or(service);
+    let secret = query
+        .get("secret")
+        .ok_or_else(|| AppError::Validation("otpauth URI secret is required".to_string()))?;
+    let algorithm = OtpAlgorithm::parse_or_default(query.get("algorithm").map(String::as_str));
+    let digits = query
+        .get("digits")
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(match otp_type {
+            OtpType::Steam => 5,
+            _ => 6,
+        });
+    let period = match otp_type {
+        OtpType::Totp | OtpType::Steam => Some(
+            query
+                .get("period")
+                .and_then(|value| value.parse::<u32>().ok())
+                .unwrap_or(30),
+        ),
+        OtpType::Hotp => None,
+    };
+    let counter = match otp_type {
+        OtpType::Hotp => Some(
+            query
+                .get("counter")
+                .and_then(|value| value.parse::<u64>().ok())
+                .unwrap_or(0),
+        ),
+        _ => None,
+    };
+
+    Ok(AccountDraft {
+        service,
+        account_name,
+        otp_type,
+        secret: normalize_secret(secret),
+        algorithm,
+        digits,
+        period,
+        counter,
+        uri: Some(trimmed.to_string()),
+        icon_mime: None,
+        icon_data: None,
+    })
+}
+
+/// Builds a standards-oriented otpauth URI from an account draft.
+pub fn build_otpauth_uri(account: &AccountDraft) -> String {
+    if account.otp_type == OtpType::Steam {
+        return format!("otpauth://steam/Steam:{}?secret={}", encode(&account.account_name), trim_padding(&account.secret));
+    }
+    let kind = account.otp_type.as_str();
+    let label = format!("{}:{}", account.service, account.account_name);
+    let mut url = format!(
+        "otpauth://{}/{}?secret={}&issuer={}&algorithm={}&digits={}",
+        kind,
+        encode(&label),
+        trim_padding(&account.secret),
+        encode(&account.service),
+        account.algorithm.as_str().to_ascii_uppercase(),
+        account.digits
+    );
+    if let Some(period) = account.period {
+        url.push_str(&format!("&period={period}"));
+    }
+    if let Some(counter) = account.counter {
+        url.push_str(&format!("&counter={counter}"));
+    }
+    url
+}
+
+fn split_label(label: &str, issuer: Option<&str>) -> (String, String) {
+    if let Some((left, right)) = label.split_once(':') {
+        let service = if left.is_empty() {
+            issuer.unwrap_or("Unknown").to_string()
+        } else {
+            left.to_string()
+        };
+        let account = if right.is_empty() { service.clone() } else { right.to_string() };
+        (service, account)
+    } else {
+        let service = issuer.unwrap_or(label).to_string();
+        (service, label.to_string())
+    }
+}
+
+fn encode(value: &str) -> String {
+    urlencoding::encode(value).to_string()
+}
+
+fn trim_padding(secret: &str) -> String {
+    secret.trim_end_matches('=').to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_basic_totp_uri() {
+        let draft = parse_otpauth_uri(
+            "otpauth://totp/GitHub:octo?secret=JBSWY3DPEHPK3PXP&issuer=GitHub",
+            None,
+        )
+        .unwrap();
+        assert_eq!(draft.service, "GitHub");
+        assert_eq!(draft.account_name, "octo");
+        assert_eq!(draft.otp_type, OtpType::Totp);
+    }
+}

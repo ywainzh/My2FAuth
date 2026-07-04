@@ -1,0 +1,47 @@
+[package]
+name = "my2fauth"
+version = "0.1.0"
+description = "A local Windows desktop authenticator inspired by 2FAuth"
+authors = ["My2FAuth"]
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "my2fauth_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+prost-build = "0.13"
+protoc-bin-vendored = "3.2"
+
+[dependencies]
+aes-gcm = "0.11"
+argon2 = "0.5"
+base64 = "0.22"
+data-encoding = "2.6"
+dirs-next = "2.0"
+hex = "0.4"
+hmac = "0.12"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+prost = "0.13"
+qrcode = "0.14"
+rand = "0.8"
+rqrr = "0.8"
+rusqlite = { version = "0.32", features = ["bundled", "chrono"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+scrypt = "0.11"
+tauri = { version = "2.11.5", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.5.1"
+tauri-plugin-dialog = "2.7.1"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting", "macros"] }
+url = "2.5"
+urlencoding = "2.1"
+zeroize = "1.8"
+
+[dev-dependencies]
+tempfile = "3.14"
