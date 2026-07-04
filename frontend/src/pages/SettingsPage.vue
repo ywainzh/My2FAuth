@@ -39,18 +39,18 @@ onMounted(async () => {
 const enable = async (password: string) => {
   await settings.enable(password)
   await session.refreshStatus()
-  bus.notify('Encryption enabled', 'success')
+  bus.notify('已启用加密', 'success')
 }
 
 const disable = async (password: string) => {
   await settings.disable(password)
   await session.refreshStatus()
-  bus.notify('Encryption disabled', 'success')
+  bus.notify('已关闭加密', 'success')
 }
 
 const backup = async () => {
   await settings.backup()
-  bus.notify('Backup created', 'success')
+  bus.notify('备份已创建', 'success')
 }
 
 const save = async (data: AppSettings) => {

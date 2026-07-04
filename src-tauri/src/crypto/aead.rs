@@ -23,11 +23,11 @@ pub fn random_nonce() -> Vec<u8> {
 /// Encrypts bytes with AES-256-GCM and associated data.
 pub fn encrypt(key: &[u8], plaintext: &[u8], aad: &[u8]) -> Result<(Vec<u8>, Vec<u8>)> {
     if key.len() != 32 {
-        return Err(AppError::Crypto("AES-256-GCM key must be 32 bytes".to_string()));
+        return Err(AppError::Crypto("AES-256-GCM 密钥必须是 32 字节".to_string()));
     }
     let nonce = random_nonce();
     let cipher = Aes256Gcm::new_from_slice(key)
-        .map_err(|error| AppError::Crypto(format!("invalid AES key: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("AES 密钥无效：{error}")))?;
     let ciphertext = cipher
         .encrypt(
             Nonce::from_slice(&nonce),
@@ -36,20 +36,20 @@ pub fn encrypt(key: &[u8], plaintext: &[u8], aad: &[u8]) -> Result<(Vec<u8>, Vec
                 aad,
             },
         )
-        .map_err(|_| AppError::Crypto("encryption failed".to_string()))?;
+        .map_err(|_| AppError::Crypto("加密失败".to_string()))?;
     Ok((ciphertext, nonce))
 }
 
 /// Decrypts AES-256-GCM bytes with associated data.
 pub fn decrypt(key: &[u8], ciphertext: &[u8], nonce: &[u8], aad: &[u8]) -> Result<Vec<u8>> {
     if key.len() != 32 {
-        return Err(AppError::Crypto("AES-256-GCM key must be 32 bytes".to_string()));
+        return Err(AppError::Crypto("AES-256-GCM 密钥必须是 32 字节".to_string()));
     }
     if nonce.len() != 12 {
-        return Err(AppError::Crypto("AES-GCM nonce must be 12 bytes".to_string()));
+        return Err(AppError::Crypto("AES-GCM nonce 必须是 12 字节".to_string()));
     }
     let cipher = Aes256Gcm::new_from_slice(key)
-        .map_err(|error| AppError::Crypto(format!("invalid AES key: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("AES 密钥无效：{error}")))?;
     cipher
         .decrypt(
             Nonce::from_slice(nonce),
@@ -58,5 +58,5 @@ pub fn decrypt(key: &[u8], ciphertext: &[u8], nonce: &[u8], aad: &[u8]) -> Resul
                 aad,
             },
         )
-        .map_err(|_| AppError::Crypto("decryption failed".to_string()))
+        .map_err(|_| AppError::Crypto("解密失败".to_string()))
 }

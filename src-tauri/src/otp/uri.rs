@@ -28,7 +28,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
 
     let parsed = Url::parse(trimmed)?;
     if parsed.scheme() != "otpauth" {
-        return Err(AppError::Validation("URI must use otpauth://".to_string()));
+        return Err(AppError::Validation("URI 必须使用 otpauth://".to_string()));
     }
 
     let path_type = parsed.host_str().unwrap_or_default();
@@ -36,7 +36,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         "totp" => OtpType::Totp,
         "hotp" => OtpType::Hotp,
         "steam" => OtpType::Steam,
-        _ => return Err(AppError::Validation("unsupported otpauth type".to_string())),
+        _ => return Err(AppError::Validation("不支持的 otpauth 类型".to_string())),
     };
     if let Some(override_type) = otp_type_override {
         otp_type = override_type;
@@ -49,11 +49,11 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         .last()
         .unwrap_or_default();
     let label = urlencoding::decode(label)
-        .map_err(|error| AppError::Validation(format!("invalid URI label: {error}")))?
+        .map_err(|error| AppError::Validation(format!("URI 标签无效：{error}")))?
         .to_string();
 
     if label.is_empty() {
-        return Err(AppError::Validation("otpauth URI label is required".to_string()));
+        return Err(AppError::Validation("otpauth URI 标签不能为空".to_string()));
     }
 
     let query: std::collections::HashMap<String, String> =
@@ -63,7 +63,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
     let service = issuer.unwrap_or(service);
     let secret = query
         .get("secret")
-        .ok_or_else(|| AppError::Validation("otpauth URI secret is required".to_string()))?;
+        .ok_or_else(|| AppError::Validation("otpauth URI 密钥不能为空".to_string()))?;
     let algorithm = OtpAlgorithm::parse_or_default(query.get("algorithm").map(String::as_str));
     let digits = query
         .get("digits")
@@ -112,16 +112,23 @@ pub fn build_otpauth_uri(account: &AccountDraft) -> String {
         return format!("otpauth://steam/Steam:{}?secret={}", encode(&account.account_name), trim_padding(&account.secret));
     }
     let kind = account.otp_type.as_str();
-    let label = format!("{}:{}", account.service, account.account_name);
+    let service = account.service.trim();
+    let label = if service.is_empty() {
+        account.account_name.clone()
+    } else {
+        format!("{service}:{}", account.account_name)
+    };
     let mut url = format!(
-        "otpauth://{}/{}?secret={}&issuer={}&algorithm={}&digits={}",
+        "otpauth://{}/{}?secret={}&algorithm={}&digits={}",
         kind,
         encode(&label),
         trim_padding(&account.secret),
-        encode(&account.service),
         account.algorithm.as_str().to_ascii_uppercase(),
         account.digits
     );
+    if !service.is_empty() {
+        url.push_str(&format!("&issuer={}", encode(service)));
+    }
     if let Some(period) = account.period {
         url.push_str(&format!("&period={period}"));
     }
@@ -134,7 +141,7 @@ pub fn build_otpauth_uri(account: &AccountDraft) -> String {
 fn split_label(label: &str, issuer: Option<&str>) -> (String, String) {
     if let Some((left, right)) = label.split_once(':') {
         let service = if left.is_empty() {
-            issuer.unwrap_or("Unknown").to_string()
+            issuer.unwrap_or("未知").to_string()
         } else {
             left.to_string()
         };

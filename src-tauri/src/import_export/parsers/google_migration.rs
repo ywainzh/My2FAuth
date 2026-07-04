@@ -76,9 +76,9 @@ impl ImportParser for GoogleMigrationParser {
 fn decode_payload(uri: &str) -> Result<google_auth::Payload> {
     let data = uri
         .strip_prefix("otpauth-migration://offline?data=")
-        .ok_or_else(|| AppError::Import("invalid Google migration URI".to_string()))?;
+        .ok_or_else(|| AppError::Import("Google Authenticator 迁移 URI 无效".to_string()))?;
     let decoded = urlencoding::decode(data)
-        .map_err(|error| AppError::Import(format!("invalid URL encoding: {error}")))?;
+        .map_err(|error| AppError::Import(format!("URL 编码无效：{error}")))?;
     let bytes = base64::engine::general_purpose::STANDARD.decode(decoded.as_bytes())?;
     Ok(google_auth::Payload::decode(bytes.as_slice())?)
 }
@@ -87,7 +87,7 @@ fn parse_parameter(parameter: google_auth::payload::OtpParameters) -> Result<Acc
     let otp_type = match parameter.r#type {
         1 => OtpType::Hotp,
         2 => OtpType::Totp,
-        _ => return Err(AppError::Import("unsupported Google OTP type".to_string())),
+        _ => return Err(AppError::Import("不支持的 Google OTP 类型".to_string())),
     };
     let algorithm = match parameter.algorithm {
         2 => OtpAlgorithm::Sha256,
@@ -108,8 +108,8 @@ fn parse_parameter(parameter: google_auth::payload::OtpParameters) -> Result<Acc
         }
     }
     Ok(AccountDraft {
-        service: if service.is_empty() { "Imported".to_string() } else { service },
-        account_name: if name.is_empty() { "Account".to_string() } else { name },
+        service: if service.is_empty() { "已导入".to_string() } else { service },
+        account_name: if name.is_empty() { "账户".to_string() } else { name },
         otp_type,
         secret: encode_secret(&parameter.secret),
         algorithm,

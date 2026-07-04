@@ -1,7 +1,7 @@
 [package]
 name = "my2fauth"
 version = "0.1.0"
-description = "A local Windows desktop authenticator inspired by 2FAuth"
+description = "受 2FAuth 启发的本地 Windows 桌面验证器"
 authors = ["My2FAuth"]
 edition = "2021"
 rust-version = "1.80"

@@ -24,7 +24,7 @@ pub fn disable_encryption(state: State<'_, AppState>, password: String) -> Resul
     settings::verify_profile_password(&conn, &password)?;
     let dek = state
         .dek()
-        .ok_or_else(|| AppError::Authentication("app is locked".to_string()))?;
+        .ok_or_else(|| AppError::Authentication("应用已锁定".to_string()))?;
     crypto_keys::disable_encryption(&mut conn, dek.as_slice())?;
     state.clear_dek();
     Ok(EncryptionStatus { enabled: false })

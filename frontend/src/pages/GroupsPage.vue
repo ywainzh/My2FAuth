@@ -3,14 +3,14 @@
     <section class="panel">
       <div class="panel-heading">
         <div>
-          <span class="eyebrow">Organization</span>
-          <h2>Groups</h2>
+          <span class="eyebrow">整理</span>
+          <h2>分组</h2>
         </div>
       </div>
       <form class="inline-form" @submit.prevent="save">
-        <input v-model="name" placeholder="Group name" required />
+        <input v-model="name" placeholder="分组名称" required />
         <input v-model="color" type="color" />
-        <button class="primary-button"><Plus :size="17" /> Add</button>
+        <button class="primary-button"><Plus :size="17" /> 添加</button>
       </form>
       <div class="group-list">
         <div v-for="group in groups.groups" :key="group.id" class="group-row">

@@ -1,0 +1,7 @@
+[
+  {
+    "issuer": "My2FAuth-Test",
+    "label": "test@example.com",
+    "uri": "otpauth://totp/My2FAuth-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH&issuer=My2FAuth-Test&period=30&digits=6"
+  }
+]

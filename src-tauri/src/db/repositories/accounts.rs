@@ -76,7 +76,7 @@ pub fn get_account(
     dek: Option<&[u8]>,
 ) -> Result<AccountDetail> {
     let row = find_account_row(conn, id)?
-        .ok_or_else(|| AppError::NotFound(format!("account {id} not found")))?;
+        .ok_or_else(|| AppError::NotFound(format!("账户 {id} 不存在")))?;
     let group_ids = account_group_ids(conn, id)?;
     row_to_detail(row, group_ids, include_secret, dek)
 }
@@ -188,7 +188,7 @@ pub fn update_account(
 ) -> Result<AccountDetail> {
     validate_upsert(input)?;
     if find_account_row(conn, id)?.is_none() {
-        return Err(AppError::NotFound(format!("account {id} not found")));
+        return Err(AppError::NotFound(format!("账户 {id} 不存在")));
     }
     let tx = conn.transaction()?;
     let now = now_string();
@@ -291,15 +291,15 @@ pub fn row_secret(row: &AccountRow, dek: Option<&[u8]>) -> Result<String> {
     if let Some(secret) = &row.secret_plain {
         return Ok(secret.clone());
     }
-    let dek = dek.ok_or_else(|| AppError::Authentication("app is locked".to_string()))?;
+    let dek = dek.ok_or_else(|| AppError::Authentication("应用已锁定".to_string()))?;
     let cipher = row
         .secret_cipher
         .as_deref()
-        .ok_or_else(|| AppError::Crypto("missing encrypted secret".to_string()))?;
+        .ok_or_else(|| AppError::Crypto("缺少已加密的密钥字段".to_string()))?;
     let nonce = row
         .secret_nonce
         .as_deref()
-        .ok_or_else(|| AppError::Crypto("missing secret nonce".to_string()))?;
+        .ok_or_else(|| AppError::Crypto("缺少密钥 nonce".to_string()))?;
     decrypt_field(dek, "accounts", row.id, "secret", cipher, nonce)
 }
 
@@ -308,15 +308,15 @@ pub fn row_uri(row: &AccountRow, dek: Option<&[u8]>) -> Result<String> {
     if let Some(uri) = &row.legacy_uri_plain {
         return Ok(uri.clone());
     }
-    let dek = dek.ok_or_else(|| AppError::Authentication("app is locked".to_string()))?;
+    let dek = dek.ok_or_else(|| AppError::Authentication("应用已锁定".to_string()))?;
     let cipher = row
         .legacy_uri_cipher
         .as_deref()
-        .ok_or_else(|| AppError::Crypto("missing encrypted URI".to_string()))?;
+        .ok_or_else(|| AppError::Crypto("缺少已加密的 URI 字段".to_string()))?;
     let nonce = row
         .legacy_uri_nonce
         .as_deref()
-        .ok_or_else(|| AppError::Crypto("missing URI nonce".to_string()))?;
+        .ok_or_else(|| AppError::Crypto("缺少 URI nonce".to_string()))?;
     decrypt_field(dek, "accounts", row.id, "legacy_uri", cipher, nonce)
 }
 
@@ -390,7 +390,7 @@ fn row_to_detail(
         service: row.service,
         account_name: row.account_name,
         otp_type: OtpType::parse(&row.otp_type)
-            .ok_or_else(|| AppError::Otp(format!("unsupported otp type {}", row.otp_type)))?,
+            .ok_or_else(|| AppError::Otp(format!("不支持的 OTP 类型 {}", row.otp_type)))?,
         algorithm: OtpAlgorithm::parse_or_default(Some(&row.algorithm)),
         digits: row.digits,
         period: row.period,
@@ -456,14 +456,11 @@ fn next_order_index(conn: &Connection) -> Result<i64> {
 }
 
 fn validate_upsert(input: &AccountUpsert) -> Result<()> {
-    if input.service.trim().is_empty() {
-        return Err(AppError::Validation("service is required".to_string()));
-    }
     if input.account_name.trim().is_empty() {
-        return Err(AppError::Validation("account name is required".to_string()));
+        return Err(AppError::Validation("账户名称不能为空".to_string()));
     }
     if input.secret.trim().is_empty() {
-        return Err(AppError::Validation("secret is required".to_string()));
+        return Err(AppError::Validation("密钥不能为空".to_string()));
     }
     Ok(())
 }

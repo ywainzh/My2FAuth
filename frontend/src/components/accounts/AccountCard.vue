@@ -1,28 +1,53 @@
 <template>
   <article class="account-card">
-    <div class="account-icon">{{ serviceInitials(account.service) }}</div>
-    <div class="account-main">
+    <div class="account-card-progress" :class="{ warning: expiresIn <= 20 && expiresIn > 8 }" :style="{ transform: `scaleX(${progress})` }"></div>
+
+    <header class="account-card-header">
+      <div class="account-icon" :class="{ custom: provider.id === 'custom' }" :style="{ color: provider.color, background: provider.background }">
+        <img v-if="provider.logoUrl" :src="provider.logoUrl" :alt="provider.name" />
+        <template v-else>{{ provider.logoText }}</template>
+      </div>
       <div class="account-heading">
-        <strong>{{ account.service }}</strong>
+        <strong>{{ serviceTitle }}</strong>
         <span>{{ account.accountName }}</span>
       </div>
-      <OtpDisplay :otp="account.otp" :period="account.period" :masked="masked" @copy="copyOtp" />
+    </header>
+
+    <div class="account-card-body">
+      <button class="otp-code account-code" type="button" title="复制验证码" @click="copyOtp">
+        {{ visibleCode }}
+      </button>
     </div>
-    <div class="card-actions">
-      <button class="icon-button" title="Refresh code" @click="$emit('refresh', account.id)"><RefreshCcw :size="17" /></button>
-      <button class="icon-button" title="Reveal secret" @click="$emit('reveal', account.id)"><Eye :size="17" /></button>
-      <button class="icon-button danger" title="Delete account" @click="$emit('delete', account.id)"><Trash2 :size="17" /></button>
-    </div>
+
+    <footer class="account-card-footer">
+      <span>
+        {{ account.otpType.toUpperCase() }} ·
+        <strong :class="{ warning: expiresIn <= 20 && expiresIn > 8 }">{{ expiresIn }}s</strong>
+      </span>
+      <div class="card-actions">
+        <button class="icon-button" type="button" title="复制验证码" aria-label="复制验证码" @click="copyOtp">
+          <Copy :size="15" />
+        </button>
+        <button class="icon-button" type="button" title="显示密钥" aria-label="显示密钥" @click="$emit('reveal', account.id)">
+          <Eye :size="15" />
+        </button>
+        <button class="icon-button danger" type="button" title="删除账户" aria-label="删除账户" @click="$emit('delete', account.id)">
+          <Trash2 :size="15" />
+        </button>
+      </div>
+    </footer>
   </article>
 </template>
 
 <script setup lang="ts">
-import { Eye, RefreshCcw, Trash2 } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { Copy, Eye, Trash2 } from 'lucide-vue-next'
 import type { AccountSummary } from '../../api/types'
 import { useClipboard } from '../../composables/useClipboard'
+import { useOtpTicker } from '../../composables/useOtpTicker'
 import { useBusStore } from '../../stores/bus'
-import { serviceInitials } from '../../utils/format'
-import OtpDisplay from './OtpDisplay.vue'
+import { displayService, formatCode, maskCode } from '../../utils/format'
+import { providerForService } from '../../utils/providers'
 
 const props = defineProps<{
   account: AccountSummary
@@ -37,10 +62,18 @@ defineEmits<{
 
 const { copy } = useClipboard()
 const bus = useBusStore()
+const { expiresIn, progress } = useOtpTicker(props.account.period ?? 30)
+const serviceTitle = computed(() => displayService(props.account.service))
+const provider = computed(() => providerForService(serviceTitle.value))
+
+const visibleCode = computed(() => {
+  const code = props.account.otp?.code ?? '------'
+  return props.masked ? maskCode(code) : formatCode(code)
+})
 
 const copyOtp = async () => {
   if (!props.account.otp?.code) return
   await copy(props.account.otp.code)
-  bus.notify('Code copied', 'success')
+  bus.notify('验证码已复制', 'success')
 }
 </script>

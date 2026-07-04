@@ -1,0 +1,11 @@
+{
+  "authenticator_tokens": [
+    {
+      "issuer": "My2FAuth-Test",
+      "account": "test@example.com",
+      "secret": "STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH",
+      "digits": 6,
+      "period": 30
+    }
+  ]
+}

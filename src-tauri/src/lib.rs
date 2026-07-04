@@ -25,7 +25,7 @@ use crate::state::AppState;
 
 /// Builds and runs the Tauri application.
 pub fn run() {
-    let db = open_database().expect("failed to initialize My2FAuth database");
+    let db = open_database().expect("初始化 My2FAuth 数据库失败");
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_autostart::init(

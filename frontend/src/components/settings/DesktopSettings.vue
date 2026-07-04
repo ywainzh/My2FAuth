@@ -3,16 +3,16 @@
     <div class="panel-heading">
       <div>
         <span class="eyebrow">Windows</span>
-        <h2>Desktop</h2>
+        <h2>桌面</h2>
       </div>
     </div>
     <label class="toggle-line">
       <input v-model="localAutostart" type="checkbox" @change="$emit('autostart', localAutostart)" />
-      Launch at startup
+      开机自启
     </label>
     <label class="toggle-line">
       <input v-model="settings.minimizeToTray" type="checkbox" @change="$emit('save', settings)" />
-      Minimize to tray
+      最小化到托盘
     </label>
   </section>
 </template>

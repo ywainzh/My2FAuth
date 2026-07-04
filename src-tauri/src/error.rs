@@ -9,46 +9,46 @@ pub type Result<T> = std::result::Result<T, AppError>;
 #[derive(Debug, Error)]
 pub enum AppError {
     /// A database operation failed.
-    #[error("database error: {0}")]
+    #[error("数据库错误：{0}")]
     Database(#[from] rusqlite::Error),
     /// A filesystem operation failed.
-    #[error("filesystem error: {0}")]
+    #[error("文件系统错误：{0}")]
     Io(#[from] std::io::Error),
     /// JSON serialization or parsing failed.
-    #[error("json error: {0}")]
+    #[error("JSON 错误：{0}")]
     Json(#[from] serde_json::Error),
     /// URL parsing failed.
-    #[error("url error: {0}")]
+    #[error("URL 错误：{0}")]
     Url(#[from] url::ParseError),
     /// A Base64 payload could not be decoded.
-    #[error("base64 error: {0}")]
+    #[error("Base64 错误：{0}")]
     Base64(#[from] base64::DecodeError),
     /// A protobuf payload could not be decoded.
-    #[error("protobuf error: {0}")]
+    #[error("Protobuf 错误：{0}")]
     Protobuf(#[from] prost::DecodeError),
     /// A required item was not found.
-    #[error("not found: {0}")]
+    #[error("未找到：{0}")]
     NotFound(String),
     /// User input failed validation.
-    #[error("validation error: {0}")]
+    #[error("校验失败：{0}")]
     Validation(String),
     /// Authentication or unlock failed.
-    #[error("authentication failed: {0}")]
+    #[error("认证失败：{0}")]
     Authentication(String),
     /// Encryption or decryption failed.
-    #[error("crypto error: {0}")]
+    #[error("加密错误：{0}")]
     Crypto(String),
     /// OTP parameters are invalid or unsupported.
-    #[error("otp error: {0}")]
+    #[error("OTP 错误：{0}")]
     Otp(String),
     /// Import payload cannot be recognized or parsed.
-    #[error("import error: {0}")]
+    #[error("导入失败：{0}")]
     Import(String),
     /// Export could not be completed.
-    #[error("export error: {0}")]
+    #[error("导出失败：{0}")]
     Export(String),
     /// Desktop integration failed.
-    #[error("desktop error: {0}")]
+    #[error("桌面集成错误：{0}")]
     Desktop(String),
 }
 

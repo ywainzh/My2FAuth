@@ -36,13 +36,13 @@ pub fn hash_password(password: &str) -> Result<String> {
     argon2
         .hash_password(password.as_bytes(), &salt)
         .map(|hash| hash.to_string())
-        .map_err(|error| AppError::Crypto(format!("password hashing failed: {error}")))
+        .map_err(|error| AppError::Crypto(format!("密码哈希失败：{error}")))
 }
 
 /// Verifies a password against an Argon2 PHC hash.
 pub fn verify_password(password: &str, password_hash: &str) -> Result<bool> {
     let parsed = PasswordHash::new(password_hash)
-        .map_err(|error| AppError::Crypto(format!("invalid password hash: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("密码哈希无效：{error}")))?;
     Ok(Argon2::default()
         .verify_password(password.as_bytes(), &parsed)
         .is_ok())
@@ -54,7 +54,7 @@ pub fn derive_key(password: &str, salt: &[u8], params: &KdfParams) -> Result<Vec
     let mut output = vec![0_u8; 32];
     argon2
         .hash_password_into(password.as_bytes(), salt, &mut output)
-        .map_err(|error| AppError::Crypto(format!("key derivation failed: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("密钥派生失败：{error}")))?;
     Ok(output)
 }
 
@@ -73,6 +73,6 @@ fn argon2_instance(params: &KdfParams) -> Result<Argon2<'static>> {
         params.parallelism,
         Some(32),
     )
-    .map_err(|error| AppError::Crypto(format!("invalid Argon2 parameters: {error}")))?;
+    .map_err(|error| AppError::Crypto(format!("Argon2 参数无效：{error}")))?;
     Ok(Argon2::new(Algorithm::Argon2id, Version::V0x13, params))
 }

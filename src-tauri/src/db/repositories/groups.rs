@@ -99,10 +99,10 @@ fn map_group(row: &rusqlite::Row<'_>) -> rusqlite::Result<Group> {
 
 fn validate_group(input: &GroupUpsert) -> Result<()> {
     if input.name.trim().is_empty() {
-        return Err(AppError::Validation("group name is required".to_string()));
+        return Err(AppError::Validation("分组名称不能为空".to_string()));
     }
     if !input.color.starts_with('#') || input.color.len() != 7 {
-        return Err(AppError::Validation("group color must be #RRGGBB".to_string()));
+        return Err(AppError::Validation("分组颜色必须是 #RRGGBB 格式".to_string()));
     }
     Ok(())
 }

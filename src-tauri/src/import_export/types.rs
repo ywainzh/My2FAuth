@@ -44,5 +44,5 @@ pub fn read_input(input: &ImportInput) -> Result<String> {
     if let Some(path) = &input.path {
         return fs::read_to_string(path).map_err(Into::into);
     }
-    Err(AppError::Import("payload or path is required".to_string()))
+    Err(AppError::Import("必须提供导入内容或文件路径".to_string()))
 }

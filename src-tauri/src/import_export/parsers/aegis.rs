@@ -50,7 +50,7 @@ impl ImportParser for AegisParser {
         let entries = json
             .pointer("/db/entries")
             .and_then(Value::as_array)
-            .ok_or_else(|| AppError::Import("Aegis db.entries missing".to_string()))?;
+            .ok_or_else(|| AppError::Import("Aegis 缺少 db.entries".to_string()))?;
         let items = entries
             .iter()
             .enumerate()
@@ -79,16 +79,16 @@ impl ImportParser for AegisParser {
 
 fn decrypt_aegis_vault(json: &Value, password: Option<&str>) -> Result<Value> {
     let password = password.ok_or_else(|| {
-        AppError::Import("Aegis encrypted vault requires a password".to_string())
+        AppError::Import("Aegis 加密保险库需要密码".to_string())
     })?;
     let db_cipher = json
         .get("db")
         .and_then(Value::as_str)
-        .ok_or_else(|| AppError::Import("Aegis encrypted db missing".to_string()))?;
+        .ok_or_else(|| AppError::Import("Aegis 缺少加密 db".to_string()))?;
     let slots = json
         .pointer("/header/slots")
         .and_then(Value::as_array)
-        .ok_or_else(|| AppError::Import("Aegis encrypted slots missing".to_string()))?;
+        .ok_or_else(|| AppError::Import("Aegis 缺少加密 slot".to_string()))?;
 
     for slot in slots {
         let Some(slot_type) = slot.get("type").and_then(Value::as_u64) else {
@@ -106,7 +106,7 @@ fn decrypt_aegis_vault(json: &Value, password: Option<&str>) -> Result<Value> {
         }
     }
     Err(AppError::Import(
-        "Aegis encrypted vault could not be decrypted with the provided password".to_string(),
+        "无法使用提供的密码解密 Aegis 保险库".to_string(),
     ))
 }
 
@@ -129,10 +129,10 @@ fn derive_aegis_raw_key(slot: &Value, password: &str) -> Result<Vec<u8>> {
         .unwrap_or(1);
     let log_n = (u64::BITS - (n.max(2) - 1).leading_zeros() - 1) as u8;
     let params = scrypt::Params::new(log_n, r as u32, p as u32, 32)
-        .map_err(|error| AppError::Crypto(format!("invalid Aegis scrypt params: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("Aegis scrypt 参数无效：{error}")))?;
     let mut output = vec![0_u8; 32];
     scrypt::scrypt(password.as_bytes(), &salt, &params, &mut output)
-        .map_err(|error| AppError::Crypto(format!("Aegis scrypt failed: {error}")))?;
+        .map_err(|error| AppError::Crypto(format!("Aegis scrypt 失败：{error}")))?;
     Ok(output)
 }
 
@@ -153,7 +153,7 @@ fn decode_b64_field(value: &Value, field: &str) -> Result<Vec<u8>> {
     let text = value
         .get(field)
         .and_then(Value::as_str)
-        .ok_or_else(|| AppError::Import(format!("Aegis {field} missing")))?;
+        .ok_or_else(|| AppError::Import(format!("Aegis 缺少 {field}")))?;
     decode_b64(text)
 }
 
@@ -164,7 +164,7 @@ fn decode_b64_any(value: &Value, fields: &[&str]) -> Result<Vec<u8>> {
         }
     }
     Err(AppError::Import(format!(
-        "Aegis field missing: {}",
+        "Aegis 缺少字段：{}",
         fields.join("/")
     )))
 }
@@ -187,11 +187,11 @@ fn parse_entry(value: &Value) -> Result<AccountDraft> {
     let info = value
         .get("info")
         .and_then(Value::as_object)
-        .ok_or_else(|| AppError::Import("Aegis info missing".to_string()))?;
+        .ok_or_else(|| AppError::Import("Aegis 缺少 info".to_string()))?;
     let secret = info
         .get("secret")
         .and_then(Value::as_str)
-        .ok_or_else(|| AppError::Import("Aegis secret missing".to_string()))?;
+        .ok_or_else(|| AppError::Import("Aegis 缺少 secret".to_string()))?;
     let algorithm = OtpAlgorithm::parse_or_default(info.get("algo").and_then(Value::as_str));
     let icon_mime = value.get("icon_mime").and_then(Value::as_str).map(ToString::to_string);
     let icon_data = value.get("icon").and_then(Value::as_str).map(ToString::to_string);
@@ -199,12 +199,12 @@ fn parse_entry(value: &Value) -> Result<AccountDraft> {
         service: value
             .get("issuer")
             .and_then(Value::as_str)
-            .unwrap_or("Imported")
+            .unwrap_or("已导入")
             .to_string(),
         account_name: value
             .get("name")
             .and_then(Value::as_str)
-            .unwrap_or("Account")
+            .unwrap_or("账户")
             .to_string(),
         otp_type,
         secret: normalize_secret(secret),

@@ -12,7 +12,7 @@ use crate::error::{AppError, Result};
 pub fn app_data_dir() -> Result<PathBuf> {
     let base = dirs_next::data_dir()
         .or_else(dirs_next::data_local_dir)
-        .ok_or_else(|| AppError::Io(std::io::Error::new(std::io::ErrorKind::NotFound, "app data directory not found")))?;
+        .ok_or_else(|| AppError::Io(std::io::Error::new(std::io::ErrorKind::NotFound, "未找到应用数据目录")))?;
     Ok(base.join("My2FAuth"))
 }
 

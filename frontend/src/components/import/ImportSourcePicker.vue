@@ -1,14 +1,14 @@
 <template>
   <div class="panel import-source">
     <label>
-      Import payload
-      <textarea v-model="payload" rows="9" placeholder="Paste otpauth://, otpauth-migration://, or JSON export"></textarea>
+      导入内容
+      <textarea v-model="payload" rows="9" placeholder="粘贴 otpauth://、otpauth-migration:// 或 JSON 导出内容"></textarea>
     </label>
     <div class="button-row">
-      <button class="secondary-button" @click="chooseFile" type="button"><FolderOpen :size="17" /> Choose file</button>
-      <button class="primary-button" @click="$emit('parse', { payload, path })" type="button"><ScanLine :size="17" /> Preview import</button>
+      <button class="secondary-button" @click="chooseFile" type="button"><FolderOpen :size="17" /> 选择文件</button>
+      <button class="primary-button" @click="$emit('parse', { payload, path })" type="button"><ScanLine :size="17" /> 预览导入</button>
     </div>
-    <p v-if="path" class="muted">Selected: {{ path }}</p>
+    <p v-if="path" class="muted">已选择：{{ path }}</p>
   </div>
 </template>
 

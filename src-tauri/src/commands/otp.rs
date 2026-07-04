@@ -28,7 +28,7 @@ pub fn generate_code(
         generate_for_draft(None, &draft, timestamp)
     } else {
         Err(AppError::Validation(
-            "accountId or draft is required".to_string(),
+            "必须提供账户 ID 或账户草稿".to_string(),
         ))
     }
 }
@@ -40,7 +40,7 @@ pub fn generate_for_account(
     dek: Option<&[u8]>,
 ) -> Result<OtpCode> {
     let row = accounts::find_account_row(conn, id)?
-        .ok_or_else(|| AppError::NotFound(format!("account {id} not found")))?;
+        .ok_or_else(|| AppError::NotFound(format!("账户 {id} 不存在")))?;
     let secret = accounts::row_secret(&row, dek)?;
     let draft = AccountDraft {
         service: row.service.clone(),
@@ -65,7 +65,7 @@ fn generate_for_account_mut(
     timestamp: i64,
 ) -> Result<OtpCode> {
     let row = accounts::find_account_row(conn, id)?
-        .ok_or_else(|| AppError::NotFound(format!("account {id} not found")))?;
+        .ok_or_else(|| AppError::NotFound(format!("账户 {id} 不存在")))?;
     let secret = accounts::row_secret(&row, dek)?;
     let draft = AccountDraft {
         service: row.service.clone(),

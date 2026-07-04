@@ -7,7 +7,7 @@ use crate::error::{AppError, Result};
 /// Decodes the first QR code found in an image file.
 pub fn decode_qr_image(path: &str) -> Result<String> {
     let image = ImageReader::open(path)?.decode().map_err(|error| {
-        AppError::Import(format!("cannot decode image for QR scanning: {error}"))
+        AppError::Import(format!("无法解码图片用于二维码扫描：{error}"))
     })?;
     let gray = image.to_luma8();
     let mut prepared = rqrr::PreparedImage::prepare(gray);
@@ -17,5 +17,5 @@ pub fn decode_qr_image(path: &str) -> Result<String> {
             return Ok(content);
         }
     }
-    Err(AppError::Import("no readable QR code found".to_string()))
+    Err(AppError::Import("未找到可读取的二维码".to_string()))
 }

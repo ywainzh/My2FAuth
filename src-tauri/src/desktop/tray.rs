@@ -17,7 +17,10 @@ pub fn setup_tray(app: &mut App) -> Result<()> {
     let menu = Menu::with_items(app, &[&show, &hide, &quit]).map_err(desktop_error)?;
     TrayIconBuilder::new()
         .menu(&menu)
-        .tooltip("My2FAuth")
+        .icon(app.default_window_icon().cloned().ok_or_else(|| {
+            crate::error::AppError::Desktop("缺少应用图标".to_string())
+        })?)
+        .tooltip("My2FAuth 本地验证器")
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => {
                 let _ = show_main_window(app);

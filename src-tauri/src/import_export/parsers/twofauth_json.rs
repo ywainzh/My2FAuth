@@ -45,7 +45,7 @@ impl ImportParser for TwoFAuthJsonParser {
         let data = json
             .get("data")
             .and_then(Value::as_array)
-            .ok_or_else(|| AppError::Import("2FAuth data array missing".to_string()))?;
+            .ok_or_else(|| AppError::Import("2FAuth JSON 缺少 data 数组".to_string()))?;
         let items = data
             .iter()
             .enumerate()
@@ -77,7 +77,7 @@ fn parse_item(value: &Value) -> Result<AccountDraft> {
         .get("otp_type")
         .and_then(Value::as_str)
         .and_then(OtpType::parse)
-        .ok_or_else(|| AppError::Import("unsupported otp_type".to_string()))?;
+        .ok_or_else(|| AppError::Import("不支持的 otp_type".to_string()))?;
     let service = string_field(value, "service")?;
     let account_name = string_field(value, "account")?;
     let secret = string_field(value, "secret")?;
@@ -105,5 +105,5 @@ fn string_field(value: &Value, key: &str) -> Result<String> {
         .get(key)
         .and_then(Value::as_str)
         .map(ToString::to_string)
-        .ok_or_else(|| AppError::Import(format!("{key} is required")))
+        .ok_or_else(|| AppError::Import(format!("{key} 不能为空")))
 }

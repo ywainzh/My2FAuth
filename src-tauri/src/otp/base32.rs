@@ -9,7 +9,7 @@ pub fn decode_secret(secret: &str) -> Result<Vec<u8>> {
     let normalized = normalize_secret(secret);
     BASE32
         .decode(normalized.as_bytes())
-        .map_err(|error| AppError::Otp(format!("invalid Base32 secret: {error}")))
+        .map_err(|error| AppError::Otp(format!("Base32 密钥无效：{error}")))
 }
 
 /// Encodes raw bytes to uppercase Base32 without trimming padding.

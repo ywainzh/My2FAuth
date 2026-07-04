@@ -28,6 +28,6 @@ const parse = async (input: { payload?: string; path?: string }) => {
 const commit = async () => {
   if (!previewResult.value) return
   const result = await commitImport(previewResult.value.items, duplicateStrategy.value)
-  bus.notify(`Imported ${result.inserted}, skipped ${result.skipped}, replaced ${result.replaced}`, 'success')
+  bus.notify(`已导入 ${result.inserted} 项，跳过 ${result.skipped} 项，替换 ${result.replaced} 项`, 'success')
 }
 </script>

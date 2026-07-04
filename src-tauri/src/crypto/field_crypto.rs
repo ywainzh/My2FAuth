@@ -26,7 +26,7 @@ pub fn decrypt_field(
 ) -> Result<String> {
     let aad = aad(table, row_id, field);
     let bytes = aead::decrypt(dek, ciphertext, nonce, aad.as_bytes())?;
-    String::from_utf8(bytes).map_err(|error| AppError::Crypto(format!("invalid UTF-8: {error}")))
+    String::from_utf8(bytes).map_err(|error| AppError::Crypto(format!("UTF-8 无效：{error}")))
 }
 
 /// Builds associated data for field encryption.

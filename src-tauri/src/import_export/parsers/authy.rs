@@ -18,7 +18,7 @@ impl ImportParser for AuthyParser {
     }
 
     fn label(&self) -> &'static str {
-        "Authy export"
+        "Authy 导出"
     }
 
     fn detect(&self, input: &str) -> Detection {
@@ -77,7 +77,7 @@ fn collect_authy_drafts(value: &Value, drafts: &mut Vec<Result<AccountDraft>>) -
                 drafts.push(if uri.starts_with("steam://") || uri.starts_with("otpauth://") {
                     parse_otpauth_uri(uri, None)
                 } else {
-                    Err(AppError::Import("unsupported Authy item TOTP value".to_string()))
+                    Err(AppError::Import("不支持的 Authy TOTP 项".to_string()))
                 });
             }
         }
@@ -101,7 +101,7 @@ fn parse_token(token: &Value) -> Result<AccountDraft> {
         .or_else(|| token.get("decryptedSeed"))
         .or_else(|| token.get("seed"))
         .and_then(Value::as_str)
-        .ok_or_else(|| AppError::Import("Authy token secret missing".to_string()))?;
+        .ok_or_else(|| AppError::Import("Authy token 缺少 secret".to_string()))?;
     let issuer = token
         .get("issuer")
         .or_else(|| token.get("name"))

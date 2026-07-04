@@ -18,7 +18,7 @@ pub fn profile_exists(conn: &Connection) -> Result<bool> {
 /// Creates the single local profile.
 pub fn setup_profile(conn: &Connection, password: &str, display_name: &str) -> Result<SessionState> {
     if profile_exists(conn)? {
-        return Err(AppError::Validation("profile already exists".to_string()));
+        return Err(AppError::Validation("本地资料已存在".to_string()));
     }
     let hash = hash_password(password)?;
     let now = now_string();
@@ -44,11 +44,11 @@ pub fn verify_profile_password(conn: &Connection, password: &str) -> Result<Stri
             |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
         )
         .optional()?
-        .ok_or_else(|| AppError::Authentication("profile is not initialized".to_string()))?;
+        .ok_or_else(|| AppError::Authentication("本地资料尚未初始化".to_string()))?;
     if verify_password(password, &row.1)? {
         Ok(row.0)
     } else {
-        Err(AppError::Authentication("wrong password".to_string()))
+        Err(AppError::Authentication("密码错误".to_string()))
     }
 }
 

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "header": {
+    "slots": null,
+    "params": null
+  },
+  "db": {
+    "version": 3,
+    "entries": [
+      {
+        "type": "totp",
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "name": "test@example.com",
+        "issuer": "My2FAuth-Test",
+        "note": "",
+        "favorite": false,
+        "icon": null,
+        "icon_mime": null,
+        "info": {
+          "secret": "STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH",
+          "algo": "SHA1",
+          "digits": 6,
+          "period": 30
+        }
+      }
+    ]
+  }
+}

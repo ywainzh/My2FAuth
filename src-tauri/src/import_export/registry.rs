@@ -50,5 +50,5 @@ fn parser_for(text: &str) -> Result<Box<dyn ImportParser>> {
         .filter(|(_, confidence)| *confidence > 0)
         .max_by_key(|(_, confidence)| *confidence)
         .map(|(parser, _)| parser)
-        .ok_or_else(|| AppError::Import("unsupported import format".to_string()))
+        .ok_or_else(|| AppError::Import("不支持的导入格式".to_string()))
 }
