@@ -26,43 +26,45 @@
         </button>
       </div>
 
-      <div v-if="activeMode === 'uri'" class="dialog-tool-panel">
-        <label>
-          otpauth:// 链接
-          <textarea v-model="uri" rows="4" placeholder="粘贴 otpauth://totp/... 链接"></textarea>
-        </label>
-        <button class="secondary-button" type="button" :disabled="busy" @click="parseUri">
-          <ScanLine :size="17" />
-          解析链接
-        </button>
-      </div>
-
-      <div v-if="activeMode === 'qr'" class="dialog-tool-panel">
-        <div class="qr-drop">
-          <QrCode :size="30" />
-          <strong>选择二维码图片</strong>
-          <span>支持 PNG、JPG、JPEG 图片，解析后会自动填入账户信息。</span>
-          <button class="secondary-button" type="button" :disabled="busy" @click="pickQrImage">
-            <Upload :size="17" />
-            选择图片
+      <div class="dialog-scroll-area">
+        <div v-if="activeMode === 'uri'" class="dialog-tool-panel">
+          <label>
+            otpauth:// 链接
+            <textarea v-model="uri" rows="4" placeholder="粘贴 otpauth://totp/... 链接"></textarea>
+          </label>
+          <button class="secondary-button" type="button" :disabled="busy" @click="parseUri">
+            <ScanLine :size="17" />
+            解析链接
           </button>
         </div>
-        <label v-if="decodedText">
-          已识别内容
-          <textarea :value="decodedText" rows="3" readonly></textarea>
-        </label>
+
+        <div v-if="activeMode === 'qr'" class="dialog-tool-panel">
+          <div class="qr-drop">
+            <QrCode :size="30" />
+            <strong>选择二维码图片</strong>
+            <span>支持 PNG、JPG、JPEG 图片，解析后会自动填入账户信息。</span>
+            <button class="secondary-button" type="button" :disabled="busy" @click="pickQrImage">
+              <Upload :size="17" />
+              选择图片
+            </button>
+          </div>
+          <label v-if="decodedText">
+            已识别内容
+            <textarea :value="decodedText" rows="3" readonly></textarea>
+          </label>
+        </div>
+
+        <p v-if="error" class="error-text dialog-error">{{ error }}</p>
+
+        <AccountForm
+          :key="formKey"
+          :draft="draft"
+          :saving="saving"
+          submit-label="添加"
+          @cancel="close"
+          @save="save"
+        />
       </div>
-
-      <p v-if="error" class="error-text dialog-error">{{ error }}</p>
-
-      <AccountForm
-        :key="formKey"
-        :draft="draft"
-        :saving="saving"
-        submit-label="添加"
-        @cancel="close"
-        @save="save"
-      />
     </section>
   </div>
 </template>

@@ -1,6 +1,6 @@
 [package]
 name = "my2fauth"
-version = "0.1.0"
+version = "0.1.1"
 description = "受 2FAuth 启发的本地 Windows 桌面验证器"
 authors = ["My2FAuth"]
 edition = "2021"
@@ -37,6 +37,8 @@ scrypt = "0.11"
 tauri = { version = "2.11.5", features = ["tray-icon"] }
 tauri-plugin-autostart = "2.5.1"
 tauri-plugin-dialog = "2.7.1"
+tauri-plugin-process = "2.3.1"
+tauri-plugin-updater = "2.10.1"
 thiserror = "2"
 time = { version = "0.3", features = ["formatting", "macros"] }
 url = "2.5"
