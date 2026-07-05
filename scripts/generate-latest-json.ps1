@@ -40,5 +40,8 @@ if ($outputDir) {
   New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
 }
 
-$manifest | ConvertTo-Json -Depth 8 | Set-Content -Path $OutputPath -Encoding UTF8
+$json = $manifest | ConvertTo-Json -Depth 8
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+$fullOutputPath = [System.IO.Path]::GetFullPath($OutputPath)
+[System.IO.File]::WriteAllText($fullOutputPath, $json + [Environment]::NewLine, $utf8NoBom)
 Write-Host "Generated updater manifest: $OutputPath"
