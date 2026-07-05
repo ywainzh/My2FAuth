@@ -11,13 +11,12 @@
       <RouterLink to="/accounts"><KeyRound :size="18" /> 账户</RouterLink>
       <RouterLink to="/import"><Upload :size="18" /> 导入</RouterLink>
       <RouterLink to="/export"><Download :size="18" /> 导出</RouterLink>
-      <RouterLink to="/groups"><Folders :size="18" /> 分组</RouterLink>
       <RouterLink to="/settings"><Settings :size="18" /> 设置</RouterLink>
     </nav>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { Download, Folders, KeyRound, Settings, Upload } from 'lucide-vue-next'
+import { Download, KeyRound, Settings, Upload } from 'lucide-vue-next'
 import appLogo from '../../assets/icons/app-logo.png'
 </script>

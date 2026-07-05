@@ -60,22 +60,6 @@ export type AccountDraft = {
   iconData?: string
 }
 
-export type Group = {
-  id: number
-  name: string
-  color: string
-  orderIndex: number
-  showInChips: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export type GroupUpsert = {
-  name: string
-  color: string
-  showInChips: boolean
-}
-
 export type AppStatus = {
   initialized: boolean
   locked: boolean

@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { AccountDetail, AccountDraft, AccountSummary, AccountUpsert, OtpCode } from './types'
 
-export const listAccounts = (params: { groupId?: number; search?: string; includeOtp?: boolean }) =>
+export const listAccounts = (params: { search?: string; includeOtp?: boolean }) =>
   invoke<AccountSummary[]>('list_accounts', params)
 
 export const getAccount = (id: number, includeSecret = false) =>

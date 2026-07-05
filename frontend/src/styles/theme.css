@@ -405,12 +405,12 @@ textarea:focus {
 }
 
 .filter-chip {
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid var(--border-color);
   border-radius: 999px;
   min-height: 34px;
   padding: 0 17px;
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--primary-hover);
+  background: #ffffff;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
@@ -420,10 +420,34 @@ textarea:focus {
     color 160ms ease;
 }
 
-.filter-chip.active,
+.filter-chip span {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf2f7;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .filter-chip:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: var(--text-main);
+}
+
+.filter-chip.active {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.3);
+  color: var(--primary-hover);
+}
+
+.filter-chip.active span {
+  background: rgba(5, 150, 105, 0.14);
   color: var(--primary-hover);
 }
 
@@ -493,8 +517,8 @@ textarea:focus {
 }
 
 .account-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   border-radius: 50%;
   background: rgba(16, 185, 129, 0.1);
@@ -512,8 +536,8 @@ textarea:focus {
 }
 
 .account-icon img {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   display: block;
   object-fit: contain;
 }
@@ -813,7 +837,6 @@ textarea:focus {
 }
 
 .preview-table,
-.group-list,
 .backup-list,
 .select-list {
   display: grid;
@@ -874,7 +897,6 @@ textarea:focus {
   width: auto;
 }
 
-.group-row,
 .backup-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -893,12 +915,6 @@ textarea:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.swatch {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
 }
 
 .pill {
@@ -1120,6 +1136,40 @@ textarea:focus {
   padding: 10px 12px;
   border-radius: 7px;
   background: #fff0f1;
+}
+
+.close-confirm-backdrop {
+  z-index: 70;
+}
+
+.close-confirm-dialog {
+  width: min(420px, calc(100vw - 32px));
+  display: grid;
+  gap: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce4e2;
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 24px 70px rgba(19, 32, 38, 0.24);
+}
+
+.close-confirm-dialog p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.close-confirm-actions {
+  justify-content: flex-end;
+}
+
+.danger-button {
+  background: var(--danger);
+}
+
+.danger-button:hover:not(:disabled) {
+  background: #dc2626;
 }
 
 .update-backdrop {

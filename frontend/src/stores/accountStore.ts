@@ -12,7 +12,6 @@ import type { AccountDraft, AccountSummary, AccountUpsert, OtpCode } from '../ap
 
 type AccountStoreState = {
   accounts: AccountSummary[]
-  activeGroupId?: number
   search: string
   loading: boolean
   error?: string
@@ -30,7 +29,6 @@ export const useAccountStore = defineStore('accounts', {
       this.error = undefined
       try {
         this.accounts = await listAccounts({
-          groupId: this.activeGroupId,
           search: this.search || undefined,
           includeOtp
         })

@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { Copy, Eye, Trash2 } from 'lucide-vue-next'
 import type { AccountSummary } from '../../api/types'
 import { useClipboard } from '../../composables/useClipboard'
@@ -54,7 +54,7 @@ const props = defineProps<{
   masked?: boolean
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   refresh: [id: number]
   reveal: [id: number]
   delete: [id: number]
@@ -62,9 +62,16 @@ defineEmits<{
 
 const { copy } = useClipboard()
 const bus = useBusStore()
-const { expiresIn, progress } = useOtpTicker(props.account.period ?? 30)
+const period = computed(() => props.account.period ?? 30)
+const { now, expiresIn, progress } = useOtpTicker(period.value)
 const serviceTitle = computed(() => displayService(props.account.service))
 const provider = computed(() => providerForService(serviceTitle.value))
+const timeStep = computed(() => Math.floor(now.value / period.value))
+
+watch(timeStep, (_step, previousStep) => {
+  if (previousStep === undefined || props.account.otpType === 'hotp') return
+  emit('refresh', props.account.id)
+})
 
 const visibleCode = computed(() => {
   const code = props.account.otp?.code ?? '------'
