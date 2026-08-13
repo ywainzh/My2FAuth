@@ -1,13 +1,10 @@
 import { serviceInitials } from './format'
-import amazonLogo from '../assets/providers/amazon.svg'
-import awsLogo from '../assets/providers/amazonaws.svg'
+import anthropicLogo from '../assets/providers/anthropic.svg'
+import chatgptLogo from '../assets/providers/chatgpt.svg'
 import cloudflareLogo from '../assets/providers/cloudflare.svg'
-import discordLogo from '../assets/providers/discord.svg'
-import dropboxLogo from '../assets/providers/dropbox.svg'
 import githubLogo from '../assets/providers/github.svg'
 import googleLogo from '../assets/providers/google.svg'
 import microsoftLogo from '../assets/providers/microsoft.svg'
-import steamLogo from '../assets/providers/steam.svg'
 
 export type ServiceProvider = {
   id: string
@@ -50,40 +47,22 @@ export const SERVICE_PROVIDERS: ServiceProvider[] = [
     background: '#f2f5f8'
   },
   {
-    id: 'aws',
-    name: 'AWS',
-    aliases: ['aws', 'amazon web services', 'aws console'],
-    logoText: 'AWS',
-    logoUrl: awsLogo,
-    color: '#ff9900',
-    background: '#fff7e8'
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    aliases: ['chatgpt', 'openai', 'open ai', 'gpt'],
+    logoText: 'CG',
+    logoUrl: chatgptLogo,
+    color: '#1a1a1a',
+    background: '#eef0f2'
   },
   {
-    id: 'steam',
-    name: 'Steam',
-    aliases: ['steam'],
-    logoText: 'ST',
-    logoUrl: steamLogo,
-    color: '#0b172a',
-    background: '#edf2f7'
-  },
-  {
-    id: 'discord',
-    name: 'Discord',
-    aliases: ['discord'],
-    logoText: 'DC',
-    logoUrl: discordLogo,
-    color: '#5865f2',
-    background: '#eef0ff'
-  },
-  {
-    id: 'dropbox',
-    name: 'Dropbox',
-    aliases: ['dropbox'],
-    logoText: 'DB',
-    logoUrl: dropboxLogo,
-    color: '#0061ff',
-    background: '#edf5ff'
+    id: 'anthropic',
+    name: 'Anthropic',
+    aliases: ['anthropic', 'claude', 'claude code', 'claude ai'],
+    logoText: 'AN',
+    logoUrl: anthropicLogo,
+    color: '#d97757',
+    background: '#fdf1ec'
   },
   {
     id: 'cloudflare',
@@ -93,15 +72,6 @@ export const SERVICE_PROVIDERS: ServiceProvider[] = [
     logoUrl: cloudflareLogo,
     color: '#f38020',
     background: '#fff3e8'
-  },
-  {
-    id: 'amazon',
-    name: 'Amazon',
-    aliases: ['amazon'],
-    logoText: 'AZ',
-    logoUrl: amazonLogo,
-    color: '#ff9900',
-    background: '#fff7e8'
   }
 ]
 

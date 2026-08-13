@@ -31,9 +31,6 @@
         <button class="icon-button" type="button" title="显示密钥" aria-label="显示密钥" @click="$emit('reveal', account.id)">
           <Eye :size="15" />
         </button>
-        <button class="icon-button danger" type="button" title="删除账户" aria-label="删除账户" @click="$emit('delete', account.id)">
-          <Trash2 :size="15" />
-        </button>
       </div>
     </footer>
   </article>
@@ -41,7 +38,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { Copy, Eye, Trash2 } from 'lucide-vue-next'
+import { Copy, Eye } from 'lucide-vue-next'
 import type { AccountSummary } from '../../api/types'
 import { useClipboard } from '../../composables/useClipboard'
 import { useOtpTicker } from '../../composables/useOtpTicker'
@@ -57,7 +54,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   refresh: [id: number]
   reveal: [id: number]
-  delete: [id: number]
 }>()
 
 const { copy } = useClipboard()

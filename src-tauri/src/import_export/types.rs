@@ -1,9 +1,11 @@
 //! Import parser trait and helpers.
 
 use std::fs;
+use std::path::Path;
 
 use crate::domain::import::{ImportInput, ImportOptions, ImportPreview};
 use crate::error::{AppError, Result};
+use crate::qr;
 
 /// Detection result produced by parser implementations.
 #[derive(Debug, Clone)]
@@ -38,11 +40,27 @@ pub trait ImportParser {
 
 /// Reads import text from either direct payload or a file path.
 pub fn read_input(input: &ImportInput) -> Result<String> {
-    if let Some(payload) = &input.payload {
+    if let Some(payload) = input
+        .payload
+        .as_ref()
+        .filter(|payload| !payload.trim().is_empty())
+    {
         return Ok(payload.clone());
     }
     if let Some(path) = &input.path {
+        if is_qr_image_path(path) {
+            return qr::decoder::decode_qr_image(path);
+        }
         return fs::read_to_string(path).map_err(Into::into);
     }
     Err(AppError::Import("必须提供导入内容或文件路径".to_string()))
+}
+
+fn is_qr_image_path(path: &str) -> bool {
+    Path::new(path)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            matches!(extension.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg")
+        })
 }

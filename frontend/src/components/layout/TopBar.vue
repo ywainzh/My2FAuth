@@ -38,7 +38,6 @@ const settings = useSettingsStore()
 const title = computed(() => {
   const map: Record<string, string> = {
     '/accounts': '账户',
-    '/import': '导入',
     '/export': '导出',
     '/settings': '设置'
   }

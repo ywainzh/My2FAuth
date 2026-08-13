@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">My2FAuth</title>
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="#1769E0" />
+  <rect x="76" y="76" width="872" height="872" rx="196" fill="none" stroke="#73B7FF" stroke-width="20" opacity="0.7" />
+  <path
+    d="M340 444V330C340 222 417 148 512 148C607 148 684 222 684 330V444"
+    fill="none"
+    stroke="#F8FBFF"
+    stroke-width="76"
+    stroke-linecap="round"
+  />
+  <rect x="232" y="410" width="560" height="404" rx="112" fill="#F8FBFF" />
+  <circle cx="512" cy="612" r="126" fill="#DCEEFF" stroke="#1769E0" stroke-width="28" />
+  <path
+    d="M436 612L493 669L602 548"
+    fill="none"
+    stroke="#0B57B7"
+    stroke-width="48"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

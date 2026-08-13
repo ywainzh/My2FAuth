@@ -1,11 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { ImportDetection, ImportPreview, ImportPreviewItem, ImportResult } from './types'
-
-export const decodeQrImage = (path: string) =>
-  invoke<{ text: string; detectedFormat: string }>('decode_qr_image', { path })
-
-export const detectImport = (input: { path?: string; payload?: string }) =>
-  invoke<ImportDetection>('detect_import', { input })
+import type { ImportPreview, ImportPreviewItem, ImportResult } from './types'
 
 export const parseImport = (input: { path?: string; payload?: string }, password?: string) =>
   invoke<ImportPreview>('parse_import', { input, password })

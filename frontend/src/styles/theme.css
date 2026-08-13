@@ -67,7 +67,7 @@ small {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  background: transparent;
   box-shadow: none;
   overflow: hidden;
 }
@@ -76,7 +76,7 @@ small {
   width: 58px;
   height: 58px;
   margin: 0 auto 14px;
-  background: #ffffff;
+  background: transparent;
 }
 
 .brand-mark img {
@@ -127,8 +127,10 @@ small {
 
 .workspace {
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .topbar {
@@ -213,8 +215,10 @@ small {
 }
 
 .workspace-body {
+  flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 0;
   background: var(--bg-main);
 }
@@ -317,7 +321,6 @@ textarea:focus {
 .icon-button:focus-visible,
 .filter-chip:focus-visible,
 .floating-add-button:focus-visible,
-.add-mode-tabs button:focus-visible,
 .otp-code:focus-visible {
   outline: 3px solid rgba(16, 185, 129, 0.22);
   outline-offset: 2px;
@@ -993,6 +996,109 @@ textarea:focus {
   box-shadow: 0 6px 16px rgba(16, 185, 129, 0.44);
 }
 
+.account-add-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: transparent;
+}
+
+.account-add-actions {
+  position: absolute;
+  right: 40px;
+  bottom: 34px;
+  z-index: 20;
+  display: grid;
+  justify-items: end;
+}
+
+.account-add-actions .floating-add-button {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+
+.account-add-actions .floating-add-button > svg:not(.spin-icon) {
+  transition: transform 180ms ease;
+}
+
+.account-add-actions .floating-add-button.active > svg {
+  transform: rotate(45deg);
+}
+
+.account-add-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: 286px;
+  overflow: hidden;
+  border: 1px solid #d7e1e4;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 44px rgba(15, 35, 48, 0.2);
+  transform-origin: right bottom;
+  animation: account-add-menu-in 150ms ease-out;
+}
+
+.account-add-menu button {
+  width: 100%;
+  min-height: 74px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.account-add-menu button + button {
+  border-top: 1px solid #e7edef;
+}
+
+.account-add-menu button:hover,
+.account-add-menu button:focus-visible {
+  outline: 0;
+  background: #f3faf7;
+}
+
+.account-add-menu button > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.account-add-menu strong {
+  color: #172b3a;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.account-add-menu small {
+  color: #6b7d86;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.account-add-option-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #e6f7ef;
+  color: #078a67;
+}
+
+@keyframes account-add-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
 .account-secret-panel {
   position: fixed;
   right: 32px;
@@ -1028,7 +1134,7 @@ textarea:focus {
   max-height: calc(100vh - 36px);
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   background: #ffffff;
   border: 1px solid #dce4e2;
@@ -1050,35 +1156,11 @@ textarea:focus {
   font-size: 20px;
 }
 
-.add-mode-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 4px;
-  margin-bottom: 0;
-  border: 1px solid #dce4e2;
-  border-radius: 8px;
-  background: #f5f7f8;
-}
-
-.add-mode-tabs button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: #4f6d6b;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.add-mode-tabs button.active {
-  background: #ffffff;
-  color: #17202a;
-  box-shadow: 0 6px 16px rgba(24, 40, 48, 0.08);
+.dialog-header p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .dialog-scroll-area {
@@ -1103,39 +1185,181 @@ textarea:focus {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff 24%);
 }
 
-.dialog-tool-panel {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid #dce4e2;
-  border-radius: 8px;
-  background: #fbfcfc;
-}
-
-.qr-drop {
-  display: grid;
-  place-items: center;
-  gap: 9px;
-  min-height: 150px;
-  text-align: center;
-  color: #6f7f83;
-}
-
-.qr-drop strong {
-  color: #17202a;
-}
-
-.qr-drop span {
-  max-width: 360px;
-  line-height: 1.55;
-}
-
 .dialog-error {
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 7px;
   background: #fff0f1;
+}
+
+.import-preview-backdrop {
+  z-index: 60;
+}
+
+.import-confirm-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(680px, calc(100vh - 36px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  overflow: hidden;
+  border: 1px solid #d7e1e4;
+  border-radius: 12px;
+  padding: 20px;
+  background: #ffffff;
+  box-shadow: 0 26px 72px rgba(15, 35, 48, 0.26);
+}
+
+.import-confirm-header {
+  margin-bottom: 14px;
+}
+
+.import-confirm-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.import-confirm-summary span {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 0 10px;
+  background: #e8f7ef;
+  color: #078a67;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.import-confirm-summary span.duplicate {
+  background: #fff5d9;
+  color: #8a6200;
+}
+
+.import-confirm-summary span.issue {
+  background: #fff0f1;
+  color: #ae2a36;
+}
+
+.import-account-list {
+  min-height: 100px;
+  overflow-y: auto;
+  border: 1px solid #dfe7e9;
+  border-radius: 10px;
+  background: #fbfcfc;
+  scrollbar-gutter: stable;
+}
+
+.import-account-row {
+  min-width: 0;
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-bottom: 1px solid #e8edef;
+}
+
+.import-account-row:last-child {
+  border-bottom: 0;
+}
+
+.import-account-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 11px;
+}
+
+.import-account-icon.invalid {
+  background: #fff0f1;
+  color: #ae2a36;
+}
+
+.import-account-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.import-account-copy strong,
+.import-account-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-account-copy strong {
+  color: #172b3a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.import-account-copy span {
+  color: #637680;
+  font-size: 11px;
+}
+
+.import-account-meta {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.otp-type-badge {
+  color: #647781;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.import-item-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  border-radius: 999px;
+  padding: 0 8px;
+  background: #e8f7ef;
+  color: #078a67;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.import-item-status.status-duplicate {
+  background: #fff5d9;
+  color: #8a6200;
+}
+
+.import-item-status.status-invalid,
+.import-item-status.status-unsupported {
+  background: #fff0f1;
+  color: #ae2a36;
+}
+
+.import-confirm-dialog > .dialog-error {
+  margin: 12px 0 0;
+}
+
+.import-confirm-actions {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e3eaec;
+}
+
+.import-confirm-actions button {
+  min-width: 92px;
+}
+
+.import-account-list::-webkit-scrollbar {
+  width: 7px;
+}
+
+.import-account-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #bdc9cd;
 }
 
 .close-confirm-backdrop {
@@ -1391,6 +1615,11 @@ textarea:focus {
     right: 28px;
     bottom: 28px;
   }
+
+  .account-add-actions {
+    right: 28px;
+    bottom: 28px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1426,16 +1655,28 @@ textarea:focus {
     padding: 0 20px 28px;
   }
 
+  .import-confirm-dialog {
+    padding: 17px;
+  }
+
+  .import-account-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .import-account-meta {
+    grid-column: 2;
+    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   .account-filter-row {
     padding: 18px 20px 14px;
   }
 
   .card-actions {
     justify-content: flex-end;
-  }
-
-  .add-mode-tabs {
-    grid-template-columns: 1fr;
   }
 
   .advanced-grid {
@@ -1468,5 +1709,15 @@ textarea:focus {
   .settings-actions .primary-button,
   .settings-actions .secondary-button {
     flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-add-menu {
+    animation: none;
+  }
+
+  .account-add-actions .floating-add-button > svg:not(.spin-icon) {
+    transition: none;
   }
 }

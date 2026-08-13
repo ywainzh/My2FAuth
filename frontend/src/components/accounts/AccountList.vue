@@ -19,7 +19,6 @@
         :masked="masked"
         @refresh="$emit('refresh', $event)"
         @reveal="$emit('reveal', $event)"
-        @delete="$emit('delete', $event)"
       />
     </template>
   </div>
@@ -39,6 +38,5 @@ defineEmits<{
   add: []
   refresh: [id: number]
   reveal: [id: number]
-  delete: [id: number]
 }>()
 </script>

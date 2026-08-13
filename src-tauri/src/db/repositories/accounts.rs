@@ -320,19 +320,61 @@ pub fn row_uri(row: &AccountRow, dek: Option<&[u8]>) -> Result<String> {
     decrypt_field(dek, "accounts", row.id, "legacy_uri", cipher, nonce)
 }
 
-/// Finds an existing duplicate account id by stable identity.
-pub fn find_duplicate(conn: &Connection, draft: &AccountDraft) -> Result<Option<i64>> {
-    conn.query_row(
-        "SELECT id FROM accounts
-         WHERE lower(service) = lower(?1)
-           AND lower(account_name) = lower(?2)
-           AND otp_type = ?3
-         ORDER BY id ASC LIMIT 1",
-        params![draft.service, draft.account_name, draft.otp_type.as_str()],
-        |row| row.get(0),
-    )
-    .optional()
-    .map_err(Into::into)
+/// Finds an existing account that produces the same OTP sequence.
+pub fn find_duplicate(
+    conn: &Connection,
+    draft: &AccountDraft,
+    dek: Option<&[u8]>,
+) -> Result<Option<i64>> {
+    let rows = query_account_rows(
+        conn,
+        "SELECT id, otp_type, service, account_name, algorithm, digits, period, counter,
+                secret_plain, secret_cipher, secret_nonce, legacy_uri_plain, legacy_uri_cipher,
+                legacy_uri_nonce, icon_id, order_index, created_at, updated_at
+         FROM accounts
+         WHERE otp_type = ?1 AND algorithm = ?2 AND digits = ?3
+         ORDER BY id ASC",
+        &[
+            &draft.otp_type.as_str(),
+            &draft.algorithm.as_str(),
+            &draft.digits,
+        ],
+    )?;
+    let incoming_secret = normalize_secret(&draft.secret);
+    let incoming_period = draft.period.unwrap_or(30);
+
+    for row in rows {
+        if draft.otp_type == OtpType::Totp && row.period.unwrap_or(30) != incoming_period {
+            continue;
+        }
+        if normalize_secret(&row_secret(&row, dek)?) == incoming_secret {
+            return Ok(Some(row.id));
+        }
+    }
+
+    Ok(None)
+}
+
+/// Enriches labels on a duplicate account that was imported without a service name.
+pub fn enrich_placeholder_metadata(
+    conn: &Connection,
+    id: i64,
+    service: &str,
+    account_name: &str,
+) -> Result<bool> {
+    let service = service.trim();
+    if service.is_empty() || matches!(service, "已导入" | "未命名服务") {
+        return Ok(false);
+    }
+
+    let changed = conn.execute(
+        "UPDATE accounts
+         SET service = ?1, account_name = ?2, updated_at = ?3
+         WHERE id = ?4
+           AND (trim(service) = '' OR service IN ('已导入', '未命名服务'))",
+        params![service, account_name.trim(), now_string(), id],
+    )?;
+    Ok(changed > 0)
 }
 
 fn query_account_rows(
@@ -483,6 +525,120 @@ fn normalized_counter(input: &AccountUpsert) -> Option<u64> {
     match input.otp_type {
         OtpType::Hotp => Some(input.counter.unwrap_or(0)),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod duplicate_tests {
+    use rusqlite::Connection;
+
+    use super::*;
+    use crate::db::migrations::run_migrations;
+
+    const FIRST_SECRET: &str = "STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH";
+    const SECOND_SECRET: &str = "JBSWY3DPEHPK3PXP";
+
+    #[test]
+    fn same_otp_identity_is_duplicate_even_when_service_and_account_name_change() {
+        let mut conn = test_connection();
+        create_account(&mut conn, &test_account(FIRST_SECRET), None).unwrap();
+        let mut draft = draft_from_upsert(&test_account(FIRST_SECRET));
+        draft.service = "Renamed Service".to_string();
+        draft.account_name = "another@example.com".to_string();
+
+        assert_eq!(find_duplicate(&conn, &draft, None).unwrap(), Some(1));
+    }
+
+    #[test]
+    fn matching_username_with_different_secret_is_not_duplicate() {
+        let mut conn = test_connection();
+        create_account(&mut conn, &test_account(FIRST_SECRET), None).unwrap();
+        let draft = draft_from_upsert(&test_account(SECOND_SECRET));
+
+        assert_eq!(find_duplicate(&conn, &draft, None).unwrap(), None);
+    }
+
+    #[test]
+    fn same_secret_with_different_totp_period_is_not_duplicate() {
+        let mut conn = test_connection();
+        create_account(&mut conn, &test_account(FIRST_SECRET), None).unwrap();
+        let mut changed = test_account(FIRST_SECRET);
+        changed.period = Some(60);
+        let draft = draft_from_upsert(&changed);
+
+        assert_eq!(find_duplicate(&conn, &draft, None).unwrap(), None);
+    }
+
+    #[test]
+    fn encrypted_secret_can_be_matched_without_persisting_a_fingerprint() {
+        let mut conn = test_connection();
+        let dek = crate::db::repositories::crypto_keys::enable_encryption_without_backup(
+            &mut conn,
+            "test-password",
+        )
+        .unwrap();
+        create_account(&mut conn, &test_account(FIRST_SECRET), Some(&dek)).unwrap();
+        let draft = draft_from_upsert(&test_account(FIRST_SECRET));
+
+        assert_eq!(find_duplicate(&conn, &draft, Some(&dek)).unwrap(), Some(1));
+    }
+
+    #[test]
+    fn hotp_counter_does_not_change_duplicate_identity() {
+        let mut conn = test_connection();
+        let mut stored = test_account(FIRST_SECRET);
+        stored.otp_type = OtpType::Hotp;
+        stored.period = None;
+        stored.counter = Some(2);
+        create_account(&mut conn, &stored, None).unwrap();
+        let mut imported = stored.clone();
+        imported.counter = Some(98);
+        let draft = draft_from_upsert(&imported);
+
+        assert_eq!(find_duplicate(&conn, &draft, None).unwrap(), Some(1));
+    }
+
+    #[test]
+    fn duplicate_import_enriches_placeholder_service_metadata() {
+        let mut conn = test_connection();
+        let mut stored = test_account(FIRST_SECRET);
+        stored.service = "未命名服务".to_string();
+        stored.account_name = "Github：ywainzh(ywainzh@gmail.com)".to_string();
+        create_account(&mut conn, &stored, None).unwrap();
+
+        assert!(enrich_placeholder_metadata(
+            &conn,
+            1,
+            "GitHub",
+            "ywainzh(ywainzh@gmail.com)",
+        )
+        .unwrap());
+
+        let row = find_account_row(&conn, 1).unwrap().unwrap();
+        assert_eq!(row.service, "GitHub");
+        assert_eq!(row.account_name, "ywainzh(ywainzh@gmail.com)");
+    }
+
+    fn test_connection() -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", "ON").unwrap();
+        run_migrations(&conn).unwrap();
+        conn
+    }
+
+    fn test_account(secret: &str) -> AccountUpsert {
+        AccountUpsert {
+            service: "My2FAuth-Test".to_string(),
+            account_name: "test@example.com".to_string(),
+            otp_type: OtpType::Totp,
+            secret: secret.to_string(),
+            algorithm: OtpAlgorithm::Sha1,
+            digits: 6,
+            period: Some(30),
+            counter: None,
+            group_ids: Vec::new(),
+            icon_id: None,
+        }
     }
 }
 

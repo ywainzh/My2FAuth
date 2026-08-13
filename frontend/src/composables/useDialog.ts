@@ -1,11 +1,5 @@
 import { open, save } from '@tauri-apps/plugin-dialog'
 
-export const pickFile = () =>
-  open({
-    multiple: false,
-    filters: [{ name: '导入文件', extensions: ['json', 'txt', 'png', 'jpg', 'jpeg'] }]
-  })
-
 export const pickQrImageFile = () =>
   open({
     multiple: false,

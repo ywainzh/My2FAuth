@@ -9,7 +9,6 @@
     </div>
     <nav class="nav-list">
       <RouterLink to="/accounts"><KeyRound :size="18" /> 账户</RouterLink>
-      <RouterLink to="/import"><Upload :size="18" /> 导入</RouterLink>
       <RouterLink to="/export"><Download :size="18" /> 导出</RouterLink>
       <RouterLink to="/settings"><Settings :size="18" /> 设置</RouterLink>
     </nav>
@@ -17,6 +16,6 @@
 </template>
 
 <script setup lang="ts">
-import { Download, KeyRound, Settings, Upload } from 'lucide-vue-next'
+import { Download, KeyRound, Settings } from 'lucide-vue-next'
 import appLogo from '../../assets/icons/app-logo.png'
 </script>

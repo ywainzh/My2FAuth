@@ -99,16 +99,9 @@ fn parse_parameter(parameter: google_auth::payload::OtpParameters) -> Result<Acc
         2 => 8,
         _ => 6,
     };
-    let mut name = parameter.name;
-    let service = parameter.issuer;
-    if !service.is_empty() {
-        let prefix = format!("{service}:");
-        if name.starts_with(&prefix) {
-            name = name[prefix.len()..].to_string();
-        }
-    }
+    let (service, name) = resolve_service_and_account(parameter.name, parameter.issuer);
     Ok(AccountDraft {
-        service: if service.is_empty() { "已导入".to_string() } else { service },
+        service,
         account_name: if name.is_empty() { "账户".to_string() } else { name },
         otp_type,
         secret: encode_secret(&parameter.secret),
@@ -128,4 +121,52 @@ fn parse_parameter(parameter: google_auth::payload::OtpParameters) -> Result<Acc
         icon_mime: None,
         icon_data: None,
     })
+}
+
+fn resolve_service_and_account(name: String, issuer: String) -> (String, String) {
+    let issuer = issuer.trim();
+    let mut account_name = name.trim().to_string();
+
+    if !issuer.is_empty() {
+        let prefix = format!("{issuer}:");
+        if account_name.starts_with(&prefix) {
+            account_name = account_name[prefix.len()..].trim().to_string();
+        }
+        return (canonical_service_name(issuer), account_name);
+    }
+
+    if let Some((separator_index, separator)) = account_name
+        .char_indices()
+        .find(|(_, character)| matches!(character, ':' | '：'))
+    {
+        let service = account_name[..separator_index].trim();
+        let account = account_name[separator_index + separator.len_utf8()..].trim();
+        if !service.is_empty() && !account.is_empty() {
+            return (canonical_service_name(service), account.to_string());
+        }
+    }
+
+    let service = account_name
+        .rsplit_once('@')
+        .map(|(_, domain)| domain.trim())
+        .filter(|domain| {
+            domain.eq_ignore_ascii_case("gmail.com")
+                || domain.eq_ignore_ascii_case("googlemail.com")
+        })
+        .map(|_| "Google".to_string())
+        .unwrap_or_else(|| "未命名服务".to_string());
+
+    (service, account_name)
+}
+
+fn canonical_service_name(service: &str) -> String {
+    if service.eq_ignore_ascii_case("github") {
+        "GitHub".to_string()
+    } else if service.eq_ignore_ascii_case("google")
+        || service.eq_ignore_ascii_case("gmail")
+    {
+        "Google".to_string()
+    } else {
+        service.trim().to_string()
+    }
 }

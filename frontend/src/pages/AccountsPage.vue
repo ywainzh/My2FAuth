@@ -18,10 +18,9 @@
       <AccountList
         :accounts="filteredAccounts"
         :masked="settings.settings?.showOtpAsDots"
-        @add="openAddDialog"
+        @add="addMenuOpen = true"
         @refresh="refreshCode"
         @reveal="reveal"
-        @delete="remove"
       />
     </section>
 
@@ -34,19 +33,38 @@
       <small>{{ secret.uri }}</small>
     </div>
 
-    <button class="floating-add-button" type="button" aria-label="添加账户" @click="openAddDialog">
-      <Plus :size="28" />
-    </button>
+    <AccountAddMenu
+      :open="addMenuOpen"
+      :busy="importing"
+      @toggle="addMenuOpen = !addMenuOpen"
+      @close="addMenuOpen = false"
+      @manual="openManualDialog"
+      @import="importQrImage"
+    />
 
     <AddAccountDialog :open="addDialogOpen" @close="addDialogOpen = false" @saved="afterSaved" />
+    <ImportPreviewDialog
+      v-if="importPreview"
+      :open="true"
+      :preview="importPreview"
+      :saving="committingImport"
+      :error="importCommitError"
+      @cancel="cancelImport"
+      @complete="completeImport"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Plus, X } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
+import AccountAddMenu from '../components/accounts/AccountAddMenu.vue'
 import AddAccountDialog from '../components/accounts/AddAccountDialog.vue'
 import AccountList from '../components/accounts/AccountList.vue'
+import ImportPreviewDialog from '../components/accounts/ImportPreviewDialog.vue'
+import { commitImport, parseImport } from '../api/importExport'
+import type { ImportPreview } from '../api/types'
+import { pickQrImageFile } from '../composables/useDialog'
 import { useAccountStore } from '../stores/accountStore'
 import { useBusStore } from '../stores/bus'
 import { useSettingsStore } from '../stores/settingsStore'
@@ -58,7 +76,19 @@ const settings = useSettingsStore()
 const bus = useBusStore()
 const secret = ref<{ secret: string; uri: string }>()
 const addDialogOpen = ref(false)
+const addMenuOpen = ref(false)
+const importing = ref(false)
+const importPreview = ref<ImportPreview>()
+const committingImport = ref(false)
+const importCommitError = ref('')
 const activeService = ref('all')
+
+const PINNED_SERVICE_ORDER = new Map([
+  ['google', 0],
+  ['chatgpt', 1],
+  ['github', 2],
+  ['anthropic', 3]
+])
 
 onMounted(async () => {
   await Promise.all([accounts.load(true), settings.load()])
@@ -78,7 +108,16 @@ const serviceFilters = computed(() => {
     }
   }
 
-  const filters = [...counts.values()].sort((a, b) => a.label.localeCompare(b.label, 'zh-CN'))
+  const filters = [...counts.values()].sort((a, b) => {
+    const aPriority = PINNED_SERVICE_ORDER.get(a.key)
+    const bPriority = PINNED_SERVICE_ORDER.get(b.key)
+
+    if (aPriority !== undefined || bPriority !== undefined) {
+      return (aPriority ?? Number.MAX_SAFE_INTEGER) - (bPriority ?? Number.MAX_SAFE_INTEGER)
+    }
+
+    return a.label.localeCompare(b.label, 'zh-CN')
+  })
   return accounts.accounts.length > 0
     ? [{ key: 'all', label: '全部', count: accounts.accounts.length }, ...filters]
     : []
@@ -109,13 +148,52 @@ const reveal = async (id: number) => {
   secret.value = await accounts.reveal(id)
 }
 
-const remove = async (id: number) => {
-  await accounts.remove(id)
-  bus.notify('账户已删除', 'success')
+const openManualDialog = () => {
+  addMenuOpen.value = false
+  addDialogOpen.value = true
 }
 
-const openAddDialog = () => {
-  addDialogOpen.value = true
+const normalizePickedPath = (value: unknown) => {
+  if (Array.isArray(value)) return value[0] as string | undefined
+  return typeof value === 'string' ? value : undefined
+}
+
+const importQrImage = async () => {
+  addMenuOpen.value = false
+  try {
+    const path = normalizePickedPath(await pickQrImageFile())
+    if (!path) return
+
+    importing.value = true
+    importCommitError.value = ''
+    importPreview.value = await parseImport({ path })
+  } catch (err) {
+    bus.notify(String(err), 'error')
+  } finally {
+    importing.value = false
+  }
+}
+
+const cancelImport = () => {
+  if (committingImport.value) return
+  importPreview.value = undefined
+  importCommitError.value = ''
+}
+
+const completeImport = async () => {
+  if (!importPreview.value) return
+  committingImport.value = true
+  importCommitError.value = ''
+  try {
+    const result = await commitImport(importPreview.value.items, 'skip')
+    await accounts.load(true)
+    importPreview.value = undefined
+    bus.notify(`已添加 ${result.inserted} 个账户，跳过 ${result.skipped} 个重复项`, 'success')
+  } catch (err) {
+    importCommitError.value = String(err)
+  } finally {
+    committingImport.value = false
+  }
 }
 
 const afterSaved = () => {
