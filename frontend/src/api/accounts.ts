@@ -1,5 +1,13 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { AccountDetail, AccountDraft, AccountSummary, AccountUpsert, OtpCode } from './types'
+import type {
+  AccountDetail,
+  AccountDraft,
+  AccountQrFormat,
+  AccountQrResult,
+  AccountSummary,
+  AccountUpsert,
+  OtpCode
+} from './types'
 
 export const listAccounts = (params: { search?: string; includeOtp?: boolean }) =>
   invoke<AccountSummary[]>('list_accounts', params)
@@ -25,3 +33,6 @@ export const generateCode = (accountId: number) =>
 
 export const revealSecret = (id: number) =>
   invoke<{ secret: string; uri: string }>('reveal_secret', { id })
+
+export const getAccountQr = (id: number, format: AccountQrFormat) =>
+  invoke<AccountQrResult>('get_account_qr', { id, format })

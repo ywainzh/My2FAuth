@@ -3,9 +3,11 @@
     <section class="import-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="import-confirm-title">
       <header class="dialog-header import-confirm-header">
         <div>
-          <span class="eyebrow">二维码导入</span>
-          <h2 id="import-confirm-title">确认导入</h2>
-          <p>识别到 {{ preview.items.length }} 个账户，请确认后完成添加。</p>
+          <UiText variant="eyebrow" tone="muted">二维码导入</UiText>
+          <UiHeading id="import-confirm-title" variant="section">确认导入</UiHeading>
+          <UiText as="p" variant="caption" tone="muted">
+            识别到 {{ preview.items.length }} 个账户，请确认后完成添加。
+          </UiText>
         </div>
         <button class="icon-button" type="button" :disabled="saving" aria-label="关闭导入预览" @click="cancel">
           <X :size="19" />
@@ -32,12 +34,18 @@
           <div v-else class="account-icon import-account-icon invalid"><CircleAlert :size="18" /></div>
 
           <div class="import-account-copy">
-            <strong>{{ item.account ? displayService(item.account.service) : '无法识别的账户' }}</strong>
-            <span>{{ item.account?.accountName ?? item.message ?? '二维码内容不受支持' }}</span>
+            <UiText as="strong" variant="label" tone="main">
+              {{ item.account ? displayService(item.account.service) : '无法识别的账户' }}
+            </UiText>
+            <UiText as="span" variant="caption" tone="muted">
+              {{ item.account?.accountName ?? item.message ?? '二维码内容不受支持' }}
+            </UiText>
           </div>
 
           <div class="import-account-meta">
-            <span v-if="item.account" class="otp-type-badge">{{ otpTypeLabel(item.account.otpType) }}</span>
+            <UiMono v-if="item.account" class="otp-type-badge" variant="badge">
+              {{ otpTypeLabel(item.account.otpType) }}
+            </UiMono>
             <span class="import-item-status" :class="`status-${item.status}`">{{ statusLabel(item.status) }}</span>
           </div>
         </article>
@@ -61,6 +69,9 @@
 import { Check, CircleAlert, CircleCheck, CopyCheck, LoaderCircle, X } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import type { ImportPreview, ImportPreviewItem } from '../../api/types'
+import UiHeading from '../ui/UiHeading.vue'
+import UiMono from '../ui/UiMono.vue'
+import UiText from '../ui/UiText.vue'
 import { displayService } from '../../utils/format'
 import { otpTypeLabel } from '../../utils/labels'
 import { providerForService } from '../../utils/providers'

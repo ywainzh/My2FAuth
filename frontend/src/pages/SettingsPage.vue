@@ -2,21 +2,14 @@
   <div class="settings-page">
     <section class="settings-list">
       <div class="settings-section">
-        <div class="settings-section-heading">
-          <span class="eyebrow">Release</span>
+        <div class="settings-section-heading settings-heading-compact">
           <h2>软件更新</h2>
+          <span class="settings-version">My2FAuth {{ updates.currentVersion || '-' }}</span>
         </div>
-        <div class="settings-row">
-          <div>
-            <strong>当前版本</strong>
-            <span>My2FAuth {{ updates.currentVersion || '-' }}</span>
-          </div>
-          <span class="settings-status">{{ updateStatus }}</span>
-        </div>
-        <div class="settings-row">
-          <div>
-            <strong>检查更新</strong>
-            <span>{{ updates.lastCheckedAt ? `上次检查：${updates.lastCheckedAt}` : '从 GitHub Release 检查最新版本。' }}</span>
+        <div class="settings-row settings-update-row">
+          <div class="settings-row-copy">
+            <strong>{{ updateStatus }}</strong>
+            <span>{{ updates.lastCheckedAt ? `上次检查：${updates.lastCheckedAt}` : '尚未检查' }}</span>
           </div>
           <div class="settings-actions">
             <button class="secondary-button" type="button" :disabled="updates.checking || updates.installing" @click="checkUpdate">
@@ -44,45 +37,45 @@
       </div>
 
       <div v-if="settings.settings" class="settings-section">
-        <div class="settings-section-heading">
-          <span class="eyebrow">Windows</span>
+        <div class="settings-section-heading settings-heading-compact">
           <h2>桌面行为</h2>
         </div>
         <label class="settings-row">
-          <div>
+          <div class="settings-row-copy">
             <strong>开机自启</strong>
-            <span>登录 Windows 后自动启动 My2FAuth。</span>
+            <span>登录 Windows 后启动</span>
           </div>
           <input v-model="autostart" class="switch-input" type="checkbox" @change="setStartup(autostart)" />
         </label>
         <label class="settings-row">
-          <div>
+          <div class="settings-row-copy">
             <strong>最小化到托盘</strong>
-            <span>关闭或最小化窗口时保留在系统托盘中。</span>
+            <span>关闭窗口时保留在托盘</span>
           </div>
           <input v-model="settings.settings.minimizeToTray" class="switch-input" type="checkbox" @change="save(settings.settings)" />
         </label>
       </div>
 
       <div class="settings-section">
-        <div class="settings-section-heading">
-          <span class="eyebrow">静态数据</span>
+        <div class="settings-section-heading settings-heading-compact">
           <h2>安全与加密</h2>
-        </div>
-        <div class="settings-row">
-          <div>
-            <strong>主密码加密</strong>
-            <span>开启后将密钥字段以应用层加密形式保存。</span>
-          </div>
           <span class="pill" :class="{ active: session.encryptionEnabled }">
             {{ session.encryptionEnabled ? '已启用' : '未启用' }}
           </span>
         </div>
-        <div class="settings-row settings-row-input">
-          <label>
-            主密码
-            <input v-model="password" type="password" autocomplete="current-password" placeholder="输入主密码" />
-          </label>
+        <div class="settings-row settings-password-row">
+          <div class="settings-row-copy">
+            <strong>主密码</strong>
+            <span>用于保护本地密钥</span>
+          </div>
+          <input
+            v-model="password"
+            class="settings-password-input"
+            type="password"
+            autocomplete="current-password"
+            aria-label="主密码"
+            placeholder="输入主密码"
+          />
           <div class="settings-actions">
             <button class="primary-button" type="button" @click="enable">
               <ShieldCheck :size="17" />
@@ -97,15 +90,8 @@
       </div>
 
       <div class="settings-section">
-        <div class="settings-section-heading">
-          <span class="eyebrow">本地副本</span>
+        <div class="settings-section-heading settings-heading-compact">
           <h2>本地备份</h2>
-        </div>
-        <div class="settings-row">
-          <div>
-            <strong>立即备份</strong>
-            <span>创建当前 SQLite 数据库的本地备份。</span>
-          </div>
           <button class="primary-button" type="button" @click="backup">
             <Archive :size="17" />
             立即备份
@@ -114,7 +100,8 @@
         <div class="settings-backups">
           <div v-for="backupItem in settings.backups" :key="backupItem.id" class="backup-row">
             <strong>{{ backupReasonLabel(backupItem.reason) }}</strong>
-            <span>{{ backupItem.path }}</span>
+            <span>{{ formatBackupDate(backupItem.createdAt) }}</span>
+            <code :title="backupItem.path">{{ backupFileName(backupItem.path) }}</code>
           </div>
           <p v-if="settings.backups.length === 0" class="muted">暂无备份记录。</p>
         </div>
@@ -177,6 +164,20 @@ const backup = async () => {
   await settings.backup()
   bus.notify('备份已创建', 'success')
 }
+
+const formatBackupDate = (value: string) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date)
+}
+
+const backupFileName = (path: string) => path.split(/[\\/]/).pop() || path
 
 const save = async (data: AppSettings) => {
   await settings.save(data)

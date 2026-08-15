@@ -1,11 +1,9 @@
 <template>
-  <div v-if="open" class="dialog-backdrop" @click.self="close">
+  <div v-if="open" class="dialog-backdrop">
     <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="add-account-title">
       <header class="dialog-header">
         <div>
-          <span class="eyebrow">手动添加</span>
           <h2 id="add-account-title">输入设置密钥</h2>
-          <p>填写验证器提供的密钥和账户信息。</p>
         </div>
         <button class="icon-button" type="button" aria-label="关闭添加账户弹框" @click="close">
           <X :size="19" />

@@ -71,6 +71,26 @@ impl OtpAlgorithm {
     }
 }
 
+/// QR payload format used when transferring an account.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AccountQrFormat {
+    /// Google Authenticator migration protobuf payload.
+    GoogleMigration,
+    /// Standards-oriented otpauth URI payload.
+    OtpAuth,
+}
+
+/// Rendered QR image returned to the frontend.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountQrResult {
+    /// SVG image encoded as a data URL.
+    pub data_url: String,
+    /// Payload format represented by the QR image.
+    pub format: AccountQrFormat,
+}
+
 /// Account data supplied when creating or updating an account.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

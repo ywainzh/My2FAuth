@@ -28,6 +28,7 @@ macro_rules! my2fauth_commands {
             crate::commands::accounts::delete_accounts,
             crate::commands::accounts::reorder_accounts,
             crate::commands::accounts::reveal_secret,
+            crate::commands::accounts::get_account_qr,
             crate::commands::otp::generate_code,
             crate::commands::groups::list_groups,
             crate::commands::groups::create_group,

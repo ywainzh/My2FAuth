@@ -6,11 +6,8 @@ export const pickQrImageFile = () =>
     filters: [{ name: '二维码图片', extensions: ['png', 'jpg', 'jpeg'] }]
   })
 
-export const pickExportPath = (defaultPath: string) =>
+export const pickAccountExportPath = (defaultPath: string) =>
   save({
     defaultPath,
-    filters: [
-      { name: '2FAuth JSON 文件', extensions: ['json'] },
-      { name: 'otpauth 文本文件', extensions: ['txt'] }
-    ]
+    filters: [{ name: '2FAuth JSON 文件', extensions: ['json'] }]
   })

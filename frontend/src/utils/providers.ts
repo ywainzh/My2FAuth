@@ -1,7 +1,9 @@
 import { serviceInitials } from './format'
+import adspowerLogo from '../assets/providers/adspower.svg'
 import anthropicLogo from '../assets/providers/anthropic.svg'
 import chatgptLogo from '../assets/providers/chatgpt.svg'
 import cloudflareLogo from '../assets/providers/cloudflare.svg'
+import greasyforkLogo from '../assets/providers/greasyfork.svg'
 import githubLogo from '../assets/providers/github.svg'
 import googleLogo from '../assets/providers/google.svg'
 import microsoftLogo from '../assets/providers/microsoft.svg'
@@ -72,6 +74,24 @@ export const SERVICE_PROVIDERS: ServiceProvider[] = [
     logoUrl: cloudflareLogo,
     color: '#f38020',
     background: '#fff3e8'
+  },
+  {
+    id: 'adspower',
+    name: 'AdsPower',
+    aliases: ['adspower', 'ads power'],
+    logoText: 'AD',
+    logoUrl: adspowerLogo,
+    color: '#3157ff',
+    background: '#eef2ff'
+  },
+  {
+    id: 'greasyfork',
+    name: 'Greasy Fork',
+    aliases: ['greasy fork', 'greasyfork'],
+    logoText: 'GF',
+    logoUrl: greasyforkLogo,
+    color: '#111827',
+    background: '#f1f5f9'
   }
 ]
 

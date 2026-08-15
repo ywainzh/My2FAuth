@@ -18,7 +18,6 @@
         :account="account"
         :masked="masked"
         @refresh="$emit('refresh', $event)"
-        @reveal="$emit('reveal', $event)"
       />
     </template>
   </div>
@@ -37,6 +36,5 @@ defineProps<{
 defineEmits<{
   add: []
   refresh: [id: number]
-  reveal: [id: number]
 }>()
 </script>

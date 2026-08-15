@@ -1,18 +1,6 @@
 <template>
   <div class="accounts-workspace">
-    <div v-if="serviceFilters.length > 0" class="account-filter-row" aria-label="账户服务筛选">
-      <button
-        v-for="filter in serviceFilters"
-        :key="filter.key"
-        class="filter-chip"
-        :class="{ active: activeService === filter.key }"
-        type="button"
-        @click="activeService = filter.key"
-      >
-        {{ filter.label }}
-        <span>{{ filter.count }}</span>
-      </button>
-    </div>
+    <ServiceFilterBar v-if="serviceFilters.length > 0" v-model="activeService" :filters="serviceFilters" />
 
     <section class="content-stack">
       <AccountList
@@ -20,18 +8,8 @@
         :masked="settings.settings?.showOtpAsDots"
         @add="addMenuOpen = true"
         @refresh="refreshCode"
-        @reveal="reveal"
       />
     </section>
-
-    <div v-if="secret" class="panel secret-panel account-secret-panel">
-      <button class="icon-button" type="button" title="关闭密钥面板" aria-label="关闭密钥面板" @click="secret = undefined">
-        <X :size="17" />
-      </button>
-      <span class="eyebrow">已显示密钥</span>
-      <code>{{ secret.secret }}</code>
-      <small>{{ secret.uri }}</small>
-    </div>
 
     <AccountAddMenu
       :open="addMenuOpen"
@@ -42,7 +20,7 @@
       @import="importQrImage"
     />
 
-    <AddAccountDialog :open="addDialogOpen" @close="addDialogOpen = false" @saved="afterSaved" />
+    <AddAccountDialog :open="addDialogOpen" @close="addDialogOpen = false" />
     <ImportPreviewDialog
       v-if="importPreview"
       :open="true"
@@ -57,11 +35,11 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { X } from 'lucide-vue-next'
 import AccountAddMenu from '../components/accounts/AccountAddMenu.vue'
 import AddAccountDialog from '../components/accounts/AddAccountDialog.vue'
 import AccountList from '../components/accounts/AccountList.vue'
 import ImportPreviewDialog from '../components/accounts/ImportPreviewDialog.vue'
+import ServiceFilterBar from '../components/accounts/ServiceFilterBar.vue'
 import { commitImport, parseImport } from '../api/importExport'
 import type { ImportPreview } from '../api/types'
 import { pickQrImageFile } from '../composables/useDialog'
@@ -74,7 +52,6 @@ import { findProvider } from '../utils/providers'
 const accounts = useAccountStore()
 const settings = useSettingsStore()
 const bus = useBusStore()
-const secret = ref<{ secret: string; uri: string }>()
 const addDialogOpen = ref(false)
 const addMenuOpen = ref(false)
 const importing = ref(false)
@@ -144,10 +121,6 @@ watch(serviceFilters, (filters) => {
 
 const refreshCode = (id: number) => accounts.codeFor(id)
 
-const reveal = async (id: number) => {
-  secret.value = await accounts.reveal(id)
-}
-
 const openManualDialog = () => {
   addMenuOpen.value = false
   addDialogOpen.value = true
@@ -196,7 +169,4 @@ const completeImport = async () => {
   }
 }
 
-const afterSaved = () => {
-  secret.value = undefined
-}
 </script>

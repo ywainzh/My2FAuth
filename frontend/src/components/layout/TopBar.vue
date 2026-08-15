@@ -1,7 +1,7 @@
 <template>
   <header class="topbar">
     <div class="topbar-title">
-      <h1>{{ title }}</h1>
+      <UiHeading as="h1" variant="page">{{ title }}</UiHeading>
     </div>
     <div class="topbar-actions">
       <template v-if="isAccountsRoute">
@@ -30,6 +30,7 @@ import { useRoute } from 'vue-router'
 import { Eye, EyeOff, Search } from 'lucide-vue-next'
 import { useAccountStore } from '../../stores/accountStore'
 import { useSettingsStore } from '../../stores/settingsStore'
+import UiHeading from '../ui/UiHeading.vue'
 
 const route = useRoute()
 const accounts = useAccountStore()
@@ -38,7 +39,7 @@ const settings = useSettingsStore()
 const title = computed(() => {
   const map: Record<string, string> = {
     '/accounts': '账户',
-    '/export': '导出',
+    '/manage': '账号管理',
     '/settings': '设置'
   }
   return map[route.path] ?? 'My2FAuth'

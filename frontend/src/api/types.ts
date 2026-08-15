@@ -1,5 +1,11 @@
 export type OtpType = 'totp' | 'hotp' | 'steam'
 export type OtpAlgorithm = 'sha1' | 'sha256' | 'sha512' | 'md5'
+export type AccountQrFormat = 'google_migration' | 'otp_auth'
+
+export type AccountQrResult = {
+  dataUrl: string
+  format: AccountQrFormat
+}
 
 export type AccountUpsert = {
   service: string

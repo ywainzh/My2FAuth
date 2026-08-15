@@ -3,9 +3,14 @@
 use tauri::State;
 
 use crate::db::repositories::accounts;
-use crate::domain::account::{AccountDetail, AccountDraft, AccountSummary, AccountUpsert, OtpType, RevealedSecret};
-use crate::error::Result;
+use crate::domain::account::{
+    AccountDetail, AccountDraft, AccountQrFormat, AccountQrResult, AccountSummary, AccountUpsert,
+    OtpType, RevealedSecret,
+};
+use crate::error::{AppError, Result};
+use crate::import_export::exporters;
 use crate::otp::uri::parse_otpauth_uri;
+use crate::qr;
 use crate::state::AppState;
 
 /// Lists accounts, optionally filtered by group and search text.
@@ -96,5 +101,36 @@ pub fn reveal_secret(state: State<'_, AppState>, id: i64) -> Result<RevealedSecr
     Ok(RevealedSecret {
         secret: account.secret.unwrap_or_default(),
         uri: account.uri.unwrap_or_default(),
+    })
+}
+
+/// Generates a QR image for transferring one account without exposing its raw URI.
+#[tauri::command]
+pub fn get_account_qr(
+    state: State<'_, AppState>,
+    id: i64,
+    format: AccountQrFormat,
+) -> Result<AccountQrResult> {
+    let conn = state.db.lock().expect("db mutex poisoned");
+    let dek = state.dek();
+    let account = accounts::get_account(
+        &conn,
+        id,
+        true,
+        dek.as_deref().map(|key| key.as_slice()),
+    )?;
+    let payload = match format {
+        AccountQrFormat::GoogleMigration => exporters::google_migration::export(&account)?,
+        AccountQrFormat::OtpAuth => account
+            .uri
+            .as_deref()
+            .filter(|value| !value.trim().is_empty())
+            .ok_or_else(|| AppError::Export("账户缺少可迁移的 otpauth URI".to_string()))?
+            .to_string(),
+    };
+
+    Ok(AccountQrResult {
+        data_url: qr::encoder::encode_svg_data_url(&payload)?,
+        format,
     })
 }
