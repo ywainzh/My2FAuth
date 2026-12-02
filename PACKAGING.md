@@ -203,7 +203,7 @@ $TauriVersion = (Get-Content .\src-tauri\tauri.conf.json -Raw | ConvertFrom-Json
 $CargoVersion = (Select-String -Path .\src-tauri\Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 $LockVersion = (Select-String -Path .\src-tauri\Cargo.lock -Pattern '^name = "my2fauth"$' -Context 0,1).Context.PostContext[0] -replace '^version = "([^"]+)"$', '$1'
 
-$Versions = @($FrontendVersion, $TauriVersion, $CargoVersion, $LockVersion) | Select-Object -Unique
+$Versions = @(@($FrontendVersion, $TauriVersion, $CargoVersion, $LockVersion) | Select-Object -Unique)
 if ($Versions.Count -ne 1 -or $Versions[0] -ne $Version) {
   throw "Version mismatch: frontend=$FrontendVersion tauri=$TauriVersion cargo=$CargoVersion lock=$LockVersion expected=$Version"
 }
