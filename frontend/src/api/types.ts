@@ -123,3 +123,12 @@ export type BackupRow = {
   reason: string
   createdAt: string
 }
+
+export type BackupStatusReason = 'never' | 'missing' | 'outdated'
+
+export type BackupStatus = {
+  hasUpToDateBackup: boolean
+  reason?: BackupStatusReason | null
+  latestBackup?: BackupRow | null
+  accountCount: number
+}

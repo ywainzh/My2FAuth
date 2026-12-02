@@ -46,7 +46,7 @@ fn enable_encryption_inner(conn: &mut Connection, password: &str, create_backup:
         return Err(AppError::Validation("加密已启用".to_string()));
     }
     if create_backup {
-        backup::create_backup(conn, "before-enable-encryption")?;
+        backup::create_backup(conn, None, "before-enable-encryption")?;
     }
     let (dek, material) = create_wrapped_dek(password)?;
     let tx = conn.transaction()?;
@@ -97,7 +97,7 @@ fn disable_encryption_inner(conn: &mut Connection, dek: &[u8], create_backup: bo
     let key = active_key(conn)?
         .ok_or_else(|| AppError::Validation("加密尚未启用".to_string()))?;
     if create_backup {
-        backup::create_backup(conn, "before-disable-encryption")?;
+        backup::create_backup(conn, Some(dek), "before-disable-encryption")?;
     }
     let tx = conn.transaction()?;
     let mut stmt = tx.prepare(

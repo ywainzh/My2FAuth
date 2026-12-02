@@ -28,7 +28,7 @@
             </button>
           </div>
         </div>
-        <div v-if="updates.error" class="settings-row danger-row">
+        <div v-if="updates.updateAvailable && updates.error" class="settings-row danger-row">
           <div>
             <strong>更新失败</strong>
             <span>{{ updates.error }}</span>
@@ -91,27 +91,30 @@
 
       <div class="settings-section">
         <div class="settings-section-heading settings-heading-compact">
-          <h2>本地备份</h2>
-          <button class="primary-button" type="button" @click="backup">
+          <div class="settings-backup-heading">
+            <h2>本地备份</h2>
+            <span class="settings-backup-formats">每次备份包含 SQLite 数据库 · JSON · 谷歌验证器二维码</span>
+          </div>
+          <button class="primary-button" type="button" :disabled="backingUp" @click="backup">
             <Archive :size="17" />
-            立即备份
+            {{ backingUp ? '备份中...' : '立即备份' }}
           </button>
         </div>
         <div class="settings-backups">
-          <div v-for="backupItem in settings.backups" :key="backupItem.id" class="backup-row">
-            <strong>{{ backupReasonLabel(backupItem.reason) }}</strong>
-            <span>{{ formatBackupDate(backupItem.createdAt) }}</span>
-            <code :title="backupItem.path">{{ backupFileName(backupItem.path) }}</code>
+          <div v-if="latestBackup" class="backup-row">
+            <strong>{{ backupReasonLabel(latestBackup.reason) }}</strong>
+            <span>{{ formatBackupDate(latestBackup.createdAt) }}</span>
+            <code :title="latestBackup.path">{{ backupFileName(latestBackup.path) }}</code>
             <button
               class="secondary-button backup-open-button"
               type="button"
-              @click="openBackupFolder(backupItem.path)"
+              @click="openBackupFolder(latestBackup.path)"
             >
               <FolderOpen :size="15" />
               打开备份目录
             </button>
           </div>
-          <p v-if="settings.backups.length === 0" class="muted">暂无备份记录。</p>
+          <p v-else class="muted">暂无备份记录。</p>
         </div>
       </div>
     </section>
@@ -135,6 +138,8 @@ const updates = useUpdateStore()
 const bus = useBusStore()
 const autostart = ref(false)
 const password = ref('')
+const backingUp = ref(false)
+const latestBackup = computed(() => settings.backups[0])
 
 const updateStatus = computed(() => {
   if (updates.checking) return '检查中'
@@ -169,8 +174,16 @@ const disable = async () => {
 }
 
 const backup = async () => {
-  await settings.backup()
-  bus.notify('备份已创建', 'success')
+  if (backingUp.value) return
+  backingUp.value = true
+  try {
+    await settings.backup()
+    bus.notify('多格式备份已创建（数据库 / JSON / 谷歌二维码）', 'success')
+  } catch (error) {
+    bus.notify(String(error), 'error')
+  } finally {
+    backingUp.value = false
+  }
 }
 
 const openBackupFolder = async (path?: string) => {

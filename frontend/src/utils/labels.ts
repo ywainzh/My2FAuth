@@ -22,6 +22,7 @@ export const otpTypeLabel = (type: OtpType) => {
 export const backupReasonLabel = (reason: string) => {
   const labels: Record<string, string> = {
     manual: '手动备份',
+    'before-delete': '删除前备份',
     'before-enable-encryption': '启用加密前备份',
     'before-disable-encryption': '关闭加密前备份'
   }

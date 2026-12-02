@@ -1308,6 +1308,20 @@ textarea:focus {
   font-weight: 600;
 }
 
+.settings-backup-heading {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-backup-formats {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .settings-version {
   padding: 3px 10px;
   border-radius: 999px;
@@ -2060,13 +2074,13 @@ textarea:focus {
 }
 
 .management-delete-dialog {
-  width: min(430px, calc(100vw - 32px));
+  width: min(468px, calc(100vw - 32px));
   display: grid;
   gap: 14px;
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 20px;
+  padding: 22px;
   background: #ffffff;
   box-shadow: var(--shadow-dialog);
 }
@@ -2106,8 +2120,108 @@ textarea:focus {
   font-size: 12px;
 }
 
+.delete-backup-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.delete-backup-guard.checking {
+  align-items: center;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.delete-backup-guard.safe {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.delete-backup-guard.warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.delete-backup-guard-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.delete-backup-guard.safe .delete-backup-guard-icon {
+  background: rgba(79, 70, 229, 0.12);
+  color: var(--primary);
+}
+
+.delete-backup-guard.warn .delete-backup-guard-icon {
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--warning);
+}
+
+.delete-backup-guard-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.delete-backup-guard-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.delete-backup-guard.safe .delete-backup-guard-copy span {
+  color: #46546e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.delete-backup-guard.warn .delete-backup-guard-copy span {
+  color: #92400e;
+}
+
+.delete-backup-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.delete-backup-link:hover:not(:disabled) {
+  color: var(--primary-hover);
+}
+
+.danger-ghost-button {
+  background: #ffffff;
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.danger-ghost-button:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: #fda4af;
+  color: var(--danger-hover);
+}
+
 .management-delete-actions {
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .close-confirm-options {

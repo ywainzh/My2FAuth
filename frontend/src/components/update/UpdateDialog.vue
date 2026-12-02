@@ -89,7 +89,7 @@ const updates = useUpdateStore()
 
 const title = computed(() => {
   if (updates.mode === 'upToDate') return '已经是最新版本'
-  if (updates.mode === 'error') return '更新检查失败'
+  if (updates.mode === 'error') return updates.updateAvailable ? '更新失败' : '检查更新失败'
   if (updates.installing) return '正在安装更新'
   if (updates.updateAvailable) return `发现新版本 ${updates.latestVersion}`
   return '检查更新'

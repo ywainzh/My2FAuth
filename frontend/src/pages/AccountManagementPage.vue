@@ -99,7 +99,7 @@
                 type="button"
                 title="删除账号"
                 aria-label="删除账号"
-                @click="deleteCandidate = account"
+                @click="requestDelete(account)"
               >
                 <Trash2 :size="18" />
               </button>
@@ -122,8 +122,13 @@
     <DeleteAccountDialog
       :account="deleteCandidate"
       :deleting="deletingId === deleteCandidate?.id"
-      @cancel="deleteCandidate = undefined"
+      :backing-up="backingUpBeforeDelete"
+      :checking-backup="checkingBackupBeforeDelete"
+      :backup-status="deleteBackupStatus"
+      @cancel="closeDeleteDialog"
       @confirm="confirmDelete"
+      @backup-and-confirm="backupAndConfirmDelete"
+      @open-backup="openBackupFolder"
     />
   </div>
 </template>
@@ -133,13 +138,15 @@ import { computed, onMounted, ref } from 'vue'
 import { Download, LoaderCircle, QrCode, Trash2 } from 'lucide-vue-next'
 import { deleteAccounts, getAccountQr, listAccounts } from '../api/accounts'
 import { exportAccounts } from '../api/importExport'
-import type { AccountQrFormat, AccountSummary } from '../api/types'
+import { getBackupStatus, openBackupDir } from '../api/settings'
+import type { AccountQrFormat, AccountSummary, BackupStatus } from '../api/types'
 import DeleteAccountDialog from '../components/accounts/DeleteAccountDialog.vue'
 import ManagementQrDialog from '../components/accounts/ManagementQrDialog.vue'
 import UiHeading from '../components/ui/UiHeading.vue'
 import UiMono from '../components/ui/UiMono.vue'
 import { pickAccountExportPath } from '../composables/useDialog'
 import { useBusStore } from '../stores/bus'
+import { useSettingsStore } from '../stores/settingsStore'
 import { displayService } from '../utils/format'
 import { providerForService } from '../utils/providers'
 import googleLogo from '../assets/providers/google.svg'
@@ -150,6 +157,7 @@ type QrSelection = {
 }
 
 const bus = useBusStore()
+const settings = useSettingsStore()
 const managedAccounts = ref<AccountSummary[]>([])
 const loading = ref(true)
 const loadError = ref('')
@@ -160,6 +168,9 @@ const qrLoadingKey = ref('')
 const exportingId = ref<number>()
 const deletingId = ref<number>()
 const deleteCandidate = ref<AccountSummary>()
+const checkingBackupBeforeDelete = ref(false)
+const backingUpBeforeDelete = ref(false)
+const deleteBackupStatus = ref<BackupStatus>()
 
 const activeQrAccount = computed(() =>
   selectedQr.value ? managedAccounts.value.find((account) => account.id === selectedQr.value?.accountId) : undefined
@@ -243,21 +254,81 @@ const downloadAccount = async (account: AccountSummary) => {
   }
 }
 
-const confirmDelete = async () => {
-  const account = deleteCandidate.value
-  if (!account) return
+const requestDelete = async (account: AccountSummary) => {
+  deleteCandidate.value = account
+  deleteBackupStatus.value = undefined
+  checkingBackupBeforeDelete.value = true
+  try {
+    const status = await getBackupStatus()
+    if (deleteCandidate.value?.id === account.id) {
+      deleteBackupStatus.value = status
+    }
+  } catch {
+    if (deleteCandidate.value?.id === account.id) {
+      deleteBackupStatus.value = {
+        hasUpToDateBackup: false,
+        reason: 'never',
+        latestBackup: null,
+        accountCount: managedAccounts.value.length
+      }
+    }
+  } finally {
+    if (deleteCandidate.value?.id === account.id) {
+      checkingBackupBeforeDelete.value = false
+    }
+  }
+}
+
+const closeDeleteDialog = () => {
+  if (backingUpBeforeDelete.value || deletingId.value !== undefined) return
+  deleteCandidate.value = undefined
+  deleteBackupStatus.value = undefined
+  checkingBackupBeforeDelete.value = false
+}
+
+const openBackupFolder = async (path?: string) => {
+  try {
+    await openBackupDir(path)
+  } catch (error) {
+    bus.notify(String(error), 'error')
+  }
+}
+
+const executeDelete = async (account: AccountSummary, successMessage: string) => {
   deletingId.value = account.id
   try {
     await deleteAccounts([account.id])
     managedAccounts.value = managedAccounts.value.filter((item) => item.id !== account.id)
     if (selectedQr.value?.accountId === account.id) closeQr()
     deleteCandidate.value = undefined
-    bus.notify('账号已删除', 'success')
+    deleteBackupStatus.value = undefined
+    bus.notify(successMessage, 'success')
   } catch (error) {
     bus.notify(String(error), 'error')
   } finally {
     deletingId.value = undefined
   }
+}
+
+const confirmDelete = async () => {
+  const account = deleteCandidate.value
+  if (!account) return
+  await executeDelete(account, '账号已删除')
+}
+
+const backupAndConfirmDelete = async () => {
+  const account = deleteCandidate.value
+  if (!account || backingUpBeforeDelete.value || deletingId.value !== undefined) return
+  backingUpBeforeDelete.value = true
+  try {
+    await settings.backup('before-delete')
+  } catch (error) {
+    bus.notify(`备份失败，已取消删除：${String(error)}`, 'error')
+    backingUpBeforeDelete.value = false
+    return
+  }
+  backingUpBeforeDelete.value = false
+  await executeDelete(account, '已自动多格式备份并删除账号')
 }
 
 const defaultExportName = (account: AccountSummary) => {

@@ -25,18 +25,35 @@ pub fn backup_dir() -> Result<PathBuf> {
 
 /// Returns a safe backup file path for a reason label.
 pub fn backup_file_path(reason: &str) -> Result<PathBuf> {
+    let label = sanitize_backup_label(reason);
+    let stamp = backup_timestamp_slug();
+    Ok(backup_dir()?.join(format!("my2fauth-{stamp}-{label}.sqlite3")))
+}
+
+/// Creates and returns a dedicated multi-format backup folder for a reason label.
+pub fn backup_bundle_dir(reason: &str) -> Result<PathBuf> {
+    let label = sanitize_backup_label(reason);
+    let stamp = backup_timestamp_slug();
+    let dir = backup_dir()?.join(format!("my2fauth-{stamp}-{label}"));
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+fn sanitize_backup_label(reason: &str) -> String {
     let sanitized: String = reason
         .chars()
         .filter(|ch| ch.is_ascii_alphanumeric() || *ch == '-' || *ch == '_')
         .collect();
-    let label = if sanitized.is_empty() {
+    if sanitized.is_empty() {
         "manual".to_string()
     } else {
         sanitized
-    };
-    let stamp = now_string()
+    }
+}
+
+fn backup_timestamp_slug() -> String {
+    now_string()
         .replace(':', "")
         .replace('-', "")
-        .replace('.', "_");
-    Ok(backup_dir()?.join(format!("my2fauth-{stamp}-{label}.sqlite3")))
+        .replace('.', "_")
 }

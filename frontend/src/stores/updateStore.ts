@@ -4,18 +4,29 @@ import { markRaw } from 'vue'
 import { checkForUpdate, downloadAndInstallUpdate, getCurrentVersion } from '../api/updater'
 
 type UpdateMode = 'idle' | 'checking' | 'available' | 'downloading' | 'installing' | 'error' | 'upToDate'
+type UpdateStage = 'check' | 'install'
 
-const toChineseError = (err: unknown) => {
+const toChineseError = (err: unknown, stage: UpdateStage) => {
   const text = String(err)
   const lower = text.toLowerCase()
 
   if (lower.includes('signature')) return '更新包签名校验失败'
-  if (lower.includes('network') || lower.includes('fetch') || lower.includes('dns') || lower.includes('timed')) {
+  if (
+    lower.includes('network') ||
+    lower.includes('fetch') ||
+    lower.includes('dns') ||
+    lower.includes('timed') ||
+    lower.includes('connect') ||
+    lower.includes('sending request')
+  ) {
     return '无法连接更新服务器'
   }
-  if (lower.includes('download')) return '更新包下载失败'
-  if (lower.includes('install')) return '更新安装失败，请稍后重试'
-  return text.startsWith('Error') ? '检查更新失败，请稍后重试' : text
+  if (stage === 'install') {
+    if (lower.includes('download')) return '更新包下载失败'
+    if (lower.includes('install')) return '更新安装失败，请稍后重试'
+    return '更新失败，请稍后重试'
+  }
+  return '检查更新失败，请稍后重试'
 }
 
 export const useUpdateStore = defineStore('update', {
@@ -44,6 +55,13 @@ export const useUpdateStore = defineStore('update', {
     async check(options: { silent?: boolean; openDialog?: boolean } = {}) {
       if (this.checking || this.installing) return
 
+      const previousMode: UpdateMode =
+        this.mode === 'checking' || this.mode === 'error'
+          ? this.lastCheckedAt
+            ? 'upToDate'
+            : 'idle'
+          : this.mode
+
       this.checking = true
       this.mode = 'checking'
       this.error = ''
@@ -67,9 +85,14 @@ export const useUpdateStore = defineStore('update', {
           if (!options.silent) this.dialogOpen = true
         }
       } catch (err) {
-        this.error = toChineseError(err)
-        this.mode = 'error'
-        if (!options.silent) this.dialogOpen = true
+        if (options.silent) {
+          this.error = ''
+          this.mode = previousMode
+        } else {
+          this.error = toChineseError(err, 'check')
+          this.mode = 'error'
+          this.dialogOpen = true
+        }
       } finally {
         this.checking = false
       }
@@ -87,10 +110,14 @@ export const useUpdateStore = defineStore('update', {
     closeDialog() {
       if (this.installing) return
       this.dialogOpen = false
+      if (!this.updateAvailable && this.mode === 'error') {
+        this.error = ''
+        this.mode = this.lastCheckedAt ? 'upToDate' : 'idle'
+      }
     },
     resetError() {
       this.error = ''
-      if (this.mode === 'error') this.mode = 'idle'
+      if (this.mode === 'error') this.mode = this.lastCheckedAt ? 'upToDate' : 'idle'
     },
     async downloadAndInstall() {
       if (!this.update) {
@@ -115,7 +142,7 @@ export const useUpdateStore = defineStore('update', {
         })
         this.mode = 'installing'
       } catch (err) {
-        this.error = toChineseError(err)
+        this.error = toChineseError(err, 'install')
         this.mode = 'error'
         this.installing = false
       }
