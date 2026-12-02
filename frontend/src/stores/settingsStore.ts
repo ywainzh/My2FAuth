@@ -5,6 +5,7 @@ import {
   enableEncryption,
   getSettings,
   listBackups,
+  openBackupDir,
   updateSettings
 } from '../api/settings'
 import type { AppSettings, BackupRow } from '../api/types'
@@ -38,6 +39,9 @@ export const useSettingsStore = defineStore('settings', {
     async backup(reason = 'manual') {
       await createBackup(reason)
       this.backups = await listBackups()
+    },
+    async openBackupDir(path?: string) {
+      await openBackupDir(path)
     }
   }
 })

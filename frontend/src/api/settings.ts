@@ -16,3 +16,6 @@ export const createBackup = (reason?: string) =>
   invoke<BackupRow>('create_backup', { reason })
 
 export const listBackups = () => invoke<BackupRow[]>('list_backups')
+
+export const openBackupDir = (path?: string) =>
+  invoke<void>('open_backup_dir', { path })

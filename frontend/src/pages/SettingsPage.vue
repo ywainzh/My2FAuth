@@ -102,6 +102,14 @@
             <strong>{{ backupReasonLabel(backupItem.reason) }}</strong>
             <span>{{ formatBackupDate(backupItem.createdAt) }}</span>
             <code :title="backupItem.path">{{ backupFileName(backupItem.path) }}</code>
+            <button
+              class="secondary-button backup-open-button"
+              type="button"
+              @click="openBackupFolder(backupItem.path)"
+            >
+              <FolderOpen :size="15" />
+              打开备份目录
+            </button>
           </div>
           <p v-if="settings.backups.length === 0" class="muted">暂无备份记录。</p>
         </div>
@@ -112,7 +120,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Archive, Download, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-vue-next'
+import { Archive, Download, FolderOpen, RefreshCw, ShieldCheck, ShieldOff } from 'lucide-vue-next'
 import { isAutostartEnabled, setAutostart } from '../api/desktop'
 import type { AppSettings } from '../api/types'
 import { useBusStore } from '../stores/bus'
@@ -163,6 +171,14 @@ const disable = async () => {
 const backup = async () => {
   await settings.backup()
   bus.notify('备份已创建', 'success')
+}
+
+const openBackupFolder = async (path?: string) => {
+  try {
+    await settings.openBackupDir(path)
+  } catch (error) {
+    bus.notify(String(error), 'error')
+  }
 }
 
 const formatBackupDate = (value: string) => {

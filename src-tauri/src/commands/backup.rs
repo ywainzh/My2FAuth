@@ -20,3 +20,9 @@ pub fn list_backups(state: State<'_, AppState>) -> Result<Vec<BackupRow>> {
     let conn = state.db.lock().expect("db mutex poisoned");
     backup::list_backups(&conn)
 }
+
+/// Opens the local backup directory in the system file manager, highlighting a backup file when present.
+#[tauri::command]
+pub fn open_backup_dir(path: Option<String>) -> Result<()> {
+    backup::open_backup_dir(path.as_deref())
+}

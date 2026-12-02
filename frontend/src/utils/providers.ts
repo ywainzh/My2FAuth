@@ -7,6 +7,7 @@ import greasyforkLogo from '../assets/providers/greasyfork.svg'
 import githubLogo from '../assets/providers/github.svg'
 import googleLogo from '../assets/providers/google.svg'
 import microsoftLogo from '../assets/providers/microsoft.svg'
+import nvidiaLogo from '../assets/providers/nvidia.svg'
 
 export type ServiceProvider = {
   id: string
@@ -92,6 +93,15 @@ export const SERVICE_PROVIDERS: ServiceProvider[] = [
     logoUrl: greasyforkLogo,
     color: '#111827',
     background: '#f1f5f9'
+  },
+  {
+    id: 'nvidia',
+    name: 'NVIDIA',
+    aliases: ['nvidia', '英伟达'],
+    logoText: 'NV',
+    logoUrl: nvidiaLogo,
+    color: '#76b900',
+    background: '#f1f8e6'
   }
 ]
 
@@ -100,8 +110,8 @@ export const CUSTOM_PROVIDER: ServiceProvider = {
   name: '自定义',
   aliases: [],
   logoText: '2F',
-  color: '#059669',
-  background: 'rgba(16, 185, 129, 0.1)'
+  color: '#4f46e5',
+  background: '#eef2ff'
 }
 
 export const findProvider = (service: string) => {

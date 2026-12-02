@@ -46,6 +46,7 @@ macro_rules! my2fauth_commands {
             crate::commands::settings::update_settings,
             crate::commands::backup::create_backup,
             crate::commands::backup::list_backups,
+            crate::commands::backup::open_backup_dir,
             crate::commands::desktop::set_autostart,
             crate::commands::desktop::is_autostart_enabled,
             crate::commands::desktop::show_main_window,
