@@ -57,18 +57,147 @@ pub fn parse_import(
     Ok(preview)
 }
 
+/// Parses one or more QR image files into a single merged import preview.
+#[tauri::command]
+pub fn parse_import_images(
+    state: State<'_, AppState>,
+    paths: Vec<String>,
+) -> Result<ImportPreview> {
+    if paths.is_empty() {
+        return Err(crate::error::AppError::Import("请至少选择一张二维码图片".to_string()));
+    }
+    if paths.len() == 1 {
+        return parse_import(
+            state,
+            ImportInput {
+                path: Some(paths[0].clone()),
+                payload: None,
+            },
+            None,
+        );
+    }
+
+    let mut merged_items = Vec::new();
+    let mut formats = std::collections::HashSet::new();
+    let mut labels = Vec::new();
+    let mut first_error: Option<crate::error::AppError> = None;
+
+    for path in &paths {
+        let filename = std::path::Path::new(path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(path.as_str());
+        match registry::parse_import(
+            &ImportInput {
+                path: Some(path.clone()),
+                payload: None,
+            },
+            &ImportOptions::default(),
+        ) {
+            Ok(preview) => {
+                formats.insert(preview.format);
+                if !labels.contains(&preview.label) {
+                    labels.push(preview.label);
+                }
+                for mut item in preview.items {
+                    item.index = merged_items.len();
+                    merged_items.push(item);
+                }
+            }
+            Err(error) => {
+                if first_error.is_none() {
+                    first_error = Some(crate::error::AppError::Import(format!(
+                        "{filename}：{error}"
+                    )));
+                }
+                merged_items.push(crate::domain::import::ImportPreviewItem {
+                    index: merged_items.len(),
+                    account: None,
+                    status: ImportItemStatus::Invalid,
+                    message: Some(format!("{filename}：{error}")),
+                });
+            }
+        }
+    }
+
+    let has_valid = merged_items.iter().any(|item| item.account.is_some());
+    if !has_valid {
+        if let Some(error) = first_error {
+            return Err(error);
+        }
+    }
+
+    let mut merged = ImportPreview {
+        format: if formats.len() == 1 {
+            formats.into_iter().next().unwrap_or_else(|| "multi_qr".to_string())
+        } else {
+            "multi_qr".to_string()
+        },
+        label: if labels.is_empty() {
+            format!("{} 张二维码图片", paths.len())
+        } else {
+            format!("{}（{} 张图片）", labels.join(" / "), paths.len())
+        },
+        items: merged_items,
+    };
+
+    let conn = state.db.lock().expect("db mutex poisoned");
+    let dek = state.dek();
+    mark_duplicate_items(
+        &conn,
+        dek.as_deref().map(|key| key.as_slice()),
+        &mut merged,
+    )?;
+    Ok(merged)
+}
+
+/// Decodes raw QR image bytes (e.g. from clipboard screenshot paste) and parses accounts.
+#[tauri::command]
+pub fn parse_import_image_bytes(
+    state: State<'_, AppState>,
+    bytes: Vec<u8>,
+) -> Result<ImportPreview> {
+    let payload = qr::decoder::decode_qr_bytes(&bytes)?;
+    let mut preview = registry::parse_import(
+        &ImportInput {
+            path: None,
+            payload: Some(payload),
+        },
+        &ImportOptions::default(),
+    )?;
+    let conn = state.db.lock().expect("db mutex poisoned");
+    let dek = state.dek();
+    mark_duplicate_items(
+        &conn,
+        dek.as_deref().map(|key| key.as_slice()),
+        &mut preview,
+    )?;
+    Ok(preview)
+}
+
 fn mark_duplicate_items(
     conn: &Connection,
     dek: Option<&[u8]>,
     preview: &mut ImportPreview,
 ) -> Result<()> {
+    let mut seen_in_batch = std::collections::HashSet::new();
     for item in &mut preview.items {
         let Some(account) = item.account.as_ref() else {
             continue;
         };
+        let batch_key = (
+            account.otp_type.as_str().to_string(),
+            account.algorithm.as_str().to_string(),
+            account.digits,
+            account.period,
+            crate::otp::base32::normalize_secret(&account.secret),
+        );
         if accounts::find_duplicate(conn, account, dek)?.is_some() {
             item.status = ImportItemStatus::Duplicate;
             item.message = Some("账户已存在，完成时将跳过".to_string());
+        } else if !seen_in_batch.insert(batch_key) {
+            item.status = ImportItemStatus::Duplicate;
+            item.message = Some("与本次导入中的其他条目重复，完成时将跳过".to_string());
         }
     }
     Ok(())

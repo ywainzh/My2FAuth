@@ -12,8 +12,8 @@
       <button type="button" role="menuitem" @click="$emit('import')">
         <span class="account-add-option-icon"><ImagePlus :size="19" /></span>
         <span>
-          <strong>导入</strong>
-          <small>从二维码图片识别账户</small>
+          <strong>导入二维码</strong>
+          <small>支持多选图片，或直接 Ctrl+V 粘贴截图</small>
         </span>
       </button>
     </div>

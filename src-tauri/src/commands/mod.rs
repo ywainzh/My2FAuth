@@ -38,6 +38,8 @@ macro_rules! my2fauth_commands {
             crate::commands::import_export::decode_qr_image,
             crate::commands::import_export::detect_import,
             crate::commands::import_export::parse_import,
+            crate::commands::import_export::parse_import_images,
+            crate::commands::import_export::parse_import_image_bytes,
             crate::commands::import_export::commit_import,
             crate::commands::import_export::export_accounts,
             crate::commands::settings::enable_encryption,

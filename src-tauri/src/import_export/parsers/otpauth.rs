@@ -18,11 +18,15 @@ impl ImportParser for OtpAuthParser {
     }
 
     fn detect(&self, input: &str) -> Detection {
-        let lines: Vec<_> = input.lines().filter(|line| !line.trim().is_empty()).collect();
+        let lines: Vec<_> = input
+            .lines()
+            .map(|line| line.trim().trim_start_matches('\u{feff}'))
+            .filter(|line| !line.is_empty())
+            .collect();
         if !lines.is_empty()
             && lines.iter().all(|line| {
-                let trimmed = line.trim();
-                trimmed.starts_with("otpauth://") || trimmed.starts_with("steam://")
+                let lower = line.to_ascii_lowercase();
+                lower.starts_with("otpauth://") || lower.starts_with("steam://")
             })
         {
             Detection {

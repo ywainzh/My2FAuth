@@ -28,11 +28,15 @@ impl ImportParser for GoogleMigrationParser {
     }
 
     fn detect(&self, input: &str) -> Detection {
-        let lines: Vec<_> = input.lines().filter(|line| !line.trim().is_empty()).collect();
+        let lines: Vec<_> = input
+            .lines()
+            .map(|line| line.trim().trim_start_matches('\u{feff}'))
+            .filter(|line| !line.is_empty())
+            .collect();
         if !lines.is_empty()
             && lines
                 .iter()
-                .all(|line| line.trim().starts_with("otpauth-migration://offline?data="))
+                .all(|line| line.to_ascii_lowercase().starts_with("otpauth-migration://"))
         {
             Detection {
                 confidence: 100,
@@ -74,12 +78,25 @@ impl ImportParser for GoogleMigrationParser {
 }
 
 fn decode_payload(uri: &str) -> Result<google_auth::Payload> {
-    let data = uri
-        .strip_prefix("otpauth-migration://offline?data=")
-        .ok_or_else(|| AppError::Import("Google Authenticator 迁移 URI 无效".to_string()))?;
-    let decoded = urlencoding::decode(data)
-        .map_err(|error| AppError::Import(format!("URL 编码无效：{error}")))?;
-    let bytes = base64::engine::general_purpose::STANDARD.decode(decoded.as_bytes())?;
+    let trimmed = uri.trim().trim_start_matches('\u{feff}');
+    let parsed = url::Url::parse(trimmed)
+        .map_err(|_| AppError::Import("Google Authenticator 迁移 URI 无效".to_string()))?;
+    if !parsed.scheme().eq_ignore_ascii_case("otpauth-migration") {
+        return Err(AppError::Import("Google Authenticator 迁移 URI 无效".to_string()));
+    }
+    let data = parsed
+        .query_pairs()
+        .find(|(key, _)| key.eq_ignore_ascii_case("data"))
+        .map(|(_, value)| value.into_owned())
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| AppError::Import("Google Authenticator 迁移 URI 缺少 data 参数".to_string()))?;
+
+    let normalized = data.trim().replace(' ', "+");
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(normalized.as_bytes())
+        .or_else(|_| base64::engine::general_purpose::STANDARD_NO_PAD.decode(normalized.as_bytes()))
+        .or_else(|_| base64::engine::general_purpose::URL_SAFE.decode(normalized.as_bytes()))
+        .or_else(|_| base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(normalized.as_bytes()))?;
     Ok(google_auth::Payload::decode(bytes.as_slice())?)
 }
 

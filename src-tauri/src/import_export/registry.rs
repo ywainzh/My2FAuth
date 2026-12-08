@@ -50,5 +50,10 @@ fn parser_for(text: &str) -> Result<Box<dyn ImportParser>> {
         .filter(|(_, confidence)| *confidence > 0)
         .max_by_key(|(_, confidence)| *confidence)
         .map(|(parser, _)| parser)
-        .ok_or_else(|| AppError::Import("不支持的导入格式".to_string()))
+        .ok_or_else(|| {
+            AppError::Import(
+                "不支持的导入格式（仅支持 2FA 密钥二维码、otpauth 链接或 2FAuth/Aegis/Authy/FreeOTP 导出文件）"
+                    .to_string(),
+            )
+        })
 }

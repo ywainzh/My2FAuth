@@ -34,15 +34,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AccountAddMenu from '../components/accounts/AccountAddMenu.vue'
 import AddAccountDialog from '../components/accounts/AddAccountDialog.vue'
 import AccountList from '../components/accounts/AccountList.vue'
 import ImportPreviewDialog from '../components/accounts/ImportPreviewDialog.vue'
 import ServiceFilterBar from '../components/accounts/ServiceFilterBar.vue'
-import { commitImport, parseImport } from '../api/importExport'
+import { commitImport, parseImport, parseImportImageBytes, parseImportImages } from '../api/importExport'
 import type { ImportPreview } from '../api/types'
-import { pickQrImageFile } from '../composables/useDialog'
+import { pickQrImageFiles } from '../composables/useDialog'
 import { useAccountStore } from '../stores/accountStore'
 import { useBusStore } from '../stores/bus'
 import { useSettingsStore } from '../stores/settingsStore'
@@ -68,20 +68,27 @@ const PINNED_SERVICE_ORDER = new Map([
 ])
 
 onMounted(async () => {
+  window.addEventListener('paste', handleWindowPaste)
   await Promise.all([accounts.load(true), settings.load()])
 })
 
+onBeforeUnmount(() => {
+  window.removeEventListener('paste', handleWindowPaste)
+})
+
 const serviceFilters = computed(() => {
-  const counts = new Map<string, { key: string; label: string; count: number }>()
+  const counts = new Map<string, { key: string; label: string; count: number; logoUrl?: string }>()
 
   for (const account of accounts.accounts) {
-    const label = serviceFilterLabel(account.service)
+    const serviceName = displayService(account.service)
+    const provider = findProvider(serviceName)
+    const label = provider?.name ?? serviceName
     const key = label.trim().toLowerCase()
     const current = counts.get(key)
     if (current) {
       current.count += 1
     } else {
-      counts.set(key, { key, label, count: 1 })
+      counts.set(key, { key, label, count: 1, logoUrl: provider?.logoUrl })
     }
   }
 
@@ -126,24 +133,75 @@ const openManualDialog = () => {
   addDialogOpen.value = true
 }
 
-const normalizePickedPath = (value: unknown) => {
-  if (Array.isArray(value)) return value[0] as string | undefined
-  return typeof value === 'string' ? value : undefined
+const normalizePickedPaths = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+  }
+  return typeof value === 'string' && value.trim().length > 0 ? [value] : []
 }
 
 const importQrImage = async () => {
   addMenuOpen.value = false
   try {
-    const path = normalizePickedPath(await pickQrImageFile())
-    if (!path) return
+    const paths = normalizePickedPaths(await pickQrImageFiles())
+    if (paths.length === 0) return
 
     importing.value = true
     importCommitError.value = ''
-    importPreview.value = await parseImport({ path })
+    importPreview.value = await parseImportImages(paths)
   } catch (err) {
     bus.notify(String(err), 'error')
   } finally {
     importing.value = false
+  }
+}
+
+const isEditableElement = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
+}
+
+const handleWindowPaste = async (event: ClipboardEvent) => {
+  if (importing.value || addDialogOpen.value || importPreview.value) return
+  if (isEditableElement(event.target) || isEditableElement(document.activeElement)) return
+
+  const clipboard = event.clipboardData
+  if (!clipboard) return
+
+  const imageItem = Array.from(clipboard.items).find((item) => item.type.startsWith('image/'))
+  if (imageItem) {
+    const file = imageItem.getAsFile()
+    if (!file) return
+    event.preventDefault()
+    addMenuOpen.value = false
+    importing.value = true
+    importCommitError.value = ''
+    try {
+      const buffer = await file.arrayBuffer()
+      const bytes = Array.from(new Uint8Array(buffer))
+      importPreview.value = await parseImportImageBytes(bytes)
+    } catch (err) {
+      bus.notify(String(err), 'error')
+    } finally {
+      importing.value = false
+    }
+    return
+  }
+
+  const text = clipboard.getData('text/plain').trim()
+  if (/^(otpauth(-migration)?:\/\/|steam:\/\/)/i.test(text)) {
+    event.preventDefault()
+    addMenuOpen.value = false
+    importing.value = true
+    importCommitError.value = ''
+    try {
+      importPreview.value = await parseImport({ payload: text })
+    } catch (err) {
+      bus.notify(String(err), 'error')
+    } finally {
+      importing.value = false
+    }
   }
 }
 

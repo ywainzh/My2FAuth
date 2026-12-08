@@ -1,9 +1,14 @@
 import { open, save } from '@tauri-apps/plugin-dialog'
 
-export const pickQrImageFile = () =>
+export const pickQrImageFiles = () =>
   open({
-    multiple: false,
-    filters: [{ name: '二维码图片', extensions: ['png', 'jpg', 'jpeg'] }]
+    multiple: true,
+    filters: [
+      {
+        name: '二维码图片',
+        extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'ico', 'tiff', 'tif']
+      }
+    ]
   })
 
 export const pickAccountExportPath = (defaultPath: string) =>

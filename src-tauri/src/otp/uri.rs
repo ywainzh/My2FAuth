@@ -8,9 +8,12 @@ use crate::otp::base32::normalize_secret;
 
 /// Parses an otpauth URI into an account draft.
 pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Result<AccountDraft> {
-    let trimmed = uri.trim();
-    if trimmed.starts_with("steam://") {
-        let secret = trimmed.trim_start_matches("steam://");
+    let trimmed = uri.trim().trim_start_matches('\u{feff}');
+    if trimmed
+        .get(..8)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("steam://"))
+    {
+        let secret = &trimmed[8..];
         return Ok(AccountDraft {
             service: "Steam".to_string(),
             account_name: "Steam".to_string(),
@@ -27,7 +30,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
     }
 
     let parsed = Url::parse(trimmed)?;
-    if parsed.scheme() != "otpauth" {
+    if !parsed.scheme().eq_ignore_ascii_case("otpauth") {
         return Err(AppError::Validation("URI 必须使用 otpauth://".to_string()));
     }
 
@@ -42,32 +45,52 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         otp_type = override_type;
     }
 
-    let label = parsed
+    let raw_label = parsed
         .path()
         .trim_start_matches('/')
         .split('/')
         .last()
         .unwrap_or_default();
-    let label = urlencoding::decode(label)
+    let label = urlencoding::decode(raw_label)
         .map_err(|error| AppError::Validation(format!("URI 标签无效：{error}")))?
+        .trim()
         .to_string();
 
-    if label.is_empty() {
+    let query: std::collections::HashMap<String, String> = parsed
+        .query_pairs()
+        .map(|(k, v)| (k.to_ascii_lowercase(), v.into_owned()))
+        .collect();
+    let issuer = query
+        .get("issuer")
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+
+    if label.is_empty() && issuer.is_none() {
         return Err(AppError::Validation("otpauth URI 标签不能为空".to_string()));
     }
 
-    let query: std::collections::HashMap<String, String> =
-        parsed.query_pairs().into_owned().collect();
-    let issuer = query.get("issuer").cloned();
-    let (service, account_name) = split_label(&label, issuer.as_deref());
-    let service = issuer.unwrap_or(service);
+    let (parsed_service, parsed_account) = if label.is_empty() {
+        let fallback = issuer.clone().unwrap_or_else(|| "未命名服务".to_string());
+        (fallback.clone(), fallback)
+    } else {
+        split_label(&label, issuer.as_deref())
+    };
+    let service = issuer.unwrap_or(parsed_service);
+    let account_name = if parsed_account.trim().is_empty() {
+        service.clone()
+    } else {
+        parsed_account
+    };
+
     let secret = query
         .get("secret")
+        .map(|value| normalize_secret(value))
+        .filter(|value| !value.is_empty())
         .ok_or_else(|| AppError::Validation("otpauth URI 密钥不能为空".to_string()))?;
     let algorithm = OtpAlgorithm::parse_or_default(query.get("algorithm").map(String::as_str));
     let digits = query
         .get("digits")
-        .and_then(|value| value.parse::<u32>().ok())
+        .and_then(|value| value.trim().parse::<u32>().ok())
         .unwrap_or(match otp_type {
             OtpType::Steam => 5,
             _ => 6,
@@ -76,7 +99,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         OtpType::Totp | OtpType::Steam => Some(
             query
                 .get("period")
-                .and_then(|value| value.parse::<u32>().ok())
+                .and_then(|value| value.trim().parse::<u32>().ok())
                 .unwrap_or(30),
         ),
         OtpType::Hotp => None,
@@ -85,7 +108,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         OtpType::Hotp => Some(
             query
                 .get("counter")
-                .and_then(|value| value.parse::<u64>().ok())
+                .and_then(|value| value.trim().parse::<u64>().ok())
                 .unwrap_or(0),
         ),
         _ => None,
@@ -95,7 +118,7 @@ pub fn parse_otpauth_uri(uri: &str, otp_type_override: Option<OtpType>) -> Resul
         service,
         account_name,
         otp_type,
-        secret: normalize_secret(secret),
+        secret,
         algorithm,
         digits,
         period,
@@ -139,13 +162,22 @@ pub fn build_otpauth_uri(account: &AccountDraft) -> String {
 }
 
 fn split_label(label: &str, issuer: Option<&str>) -> (String, String) {
-    if let Some((left, right)) = label.split_once(':') {
+    if let Some((separator_index, separator)) = label
+        .char_indices()
+        .find(|(_, character)| matches!(character, ':' | '：'))
+    {
+        let left = label[..separator_index].trim();
+        let right = label[separator_index + separator.len_utf8()..].trim();
         let service = if left.is_empty() {
             issuer.unwrap_or("未知").to_string()
         } else {
             left.to_string()
         };
-        let account = if right.is_empty() { service.clone() } else { right.to_string() };
+        let account = if right.is_empty() {
+            service.clone()
+        } else {
+            right.to_string()
+        };
         (service, account)
     } else {
         let service = issuer.unwrap_or(label).to_string();
@@ -164,6 +196,11 @@ fn trim_padding(secret: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejects_non_uri_unicode_without_panicking() {
+        assert!(parse_otpauth_uri("这是无效的密钥链接", None).is_err());
+    }
 
     #[test]
     fn parses_basic_totp_uri() {

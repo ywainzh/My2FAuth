@@ -812,7 +812,7 @@ textarea:focus {
   border: 1px solid var(--border-color);
   border-radius: 999px;
   min-height: 32px;
-  padding: 0 13px;
+  padding: 0 12px;
   background: #ffffff;
   color: var(--text-muted);
   font-size: 12.5px;
@@ -826,7 +826,30 @@ textarea:focus {
     box-shadow 160ms ease;
 }
 
-.filter-chip span {
+.filter-chip-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.filter-chip-icon img {
+  width: 15px;
+  height: 15px;
+  display: block;
+  object-fit: contain;
+}
+
+.filter-chip.active .filter-chip-icon {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 2px rgba(24, 32, 51, 0.12);
+}
+
+.filter-chip-count {
   min-width: 0;
   height: auto;
   padding: 0;
@@ -855,7 +878,7 @@ textarea:focus {
   box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
 }
 
-.filter-chip.active span {
+.filter-chip.active .filter-chip-count {
   background: transparent;
   color: #ffffff;
   opacity: 0.92;
@@ -932,6 +955,13 @@ textarea:focus {
 .service-filter-menu-item.active {
   background: var(--primary-soft);
   color: var(--primary);
+}
+
+.service-filter-menu-main {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .service-filter-menu-label {

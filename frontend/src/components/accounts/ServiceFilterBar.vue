@@ -9,8 +9,11 @@
       :aria-pressed="modelValue === filter.key"
       @click="selectFilter(filter.key)"
     >
+      <span v-if="filter.logoUrl" class="filter-chip-icon" aria-hidden="true">
+        <img :src="filter.logoUrl" alt="" />
+      </span>
       {{ filter.label }}
-      <span>{{ filter.count }}</span>
+      <span class="filter-chip-count">{{ filter.count }}</span>
     </button>
 
     <div v-if="hiddenFilters.length > 0" class="service-filter-more">
@@ -52,7 +55,12 @@
           :data-filter-key="filter.key"
           @click="selectHiddenFilter(filter.key)"
         >
-          <span class="service-filter-menu-label">{{ filter.label }}</span>
+          <span class="service-filter-menu-main">
+            <span v-if="filter.logoUrl" class="filter-chip-icon" aria-hidden="true">
+              <img :src="filter.logoUrl" alt="" />
+            </span>
+            <span class="service-filter-menu-label">{{ filter.label }}</span>
+          </span>
           <span class="service-filter-menu-count">{{ filter.count }}</span>
         </button>
       </div>
@@ -67,8 +75,9 @@
         tabindex="-1"
         data-measure-chip
       >
+        <span v-if="filter.logoUrl" class="filter-chip-icon" aria-hidden="true"></span>
         {{ filter.label }}
-        <span>{{ filter.count }}</span>
+        <span class="filter-chip-count">{{ filter.count }}</span>
       </button>
     </div>
   </div>
@@ -81,6 +90,7 @@ type ServiceFilter = {
   key: string
   label: string
   count: number
+  logoUrl?: string
 }
 
 const MORE_BUTTON_WIDTH = 42
@@ -110,7 +120,7 @@ const visibleFilters = computed(() => props.filters.slice(0, visibleCount.value)
 const hiddenFilters = computed(() => props.filters.slice(visibleCount.value))
 const hiddenFilterIsActive = computed(() => hiddenFilters.value.some((filter) => filter.key === props.modelValue))
 const filterSignature = computed(() =>
-  props.filters.map((filter) => `${filter.key}\u0000${filter.label}\u0000${filter.count}`).join('\u0001')
+  props.filters.map((filter) => `${filter.key}\u0000${filter.label}\u0000${filter.count}\u0000${filter.logoUrl ?? ''}`).join('\u0001')
 )
 
 const parsePixels = (value: string) => {
