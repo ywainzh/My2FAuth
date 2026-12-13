@@ -1,4 +1,13 @@
 {
   "version": 1,
-  "icons": []
+  "icons": [
+    {
+      "id": "rainyun",
+      "name": "雨云",
+      "aliases": ["雨云", "rainyun", "rainyun.com"],
+      "file": "icons/rainyun.ico",
+      "color": "#2563eb",
+      "background": "#eef5ff"
+    }
+  ]
 }
