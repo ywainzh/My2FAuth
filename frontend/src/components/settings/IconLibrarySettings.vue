@@ -1,20 +1,18 @@
 <template>
   <div class="settings-section">
     <div class="settings-section-heading settings-heading-compact">
-      <div class="settings-backup-heading">
+      <div class="icon-section-title">
         <h2>账户图标库</h2>
-        <span class="settings-backup-formats">
-          自定义 / 抓取 / 远端同步的图标保存在 SQLite 数据库，无需发版即可新增
-        </span>
+        <span v-if="iconStore.icons.length" class="pill">{{ iconStore.icons.length }} 个扩展图标</span>
       </div>
       <div class="settings-actions">
         <button class="secondary-button" type="button" :disabled="uploading" @click="triggerUpload">
           <Upload :size="16" />
-          {{ uploading ? '上传中...' : '上传图标' }}
+          {{ uploading ? '上传中...' : '上传' }}
         </button>
         <button class="primary-button" type="button" :disabled="iconStore.syncing" @click="handleSyncRemote">
           <RefreshCw :size="16" />
-          {{ iconStore.syncing ? '同步中...' : '同步远端图标库' }}
+          {{ iconStore.syncing ? '同步中...' : '同步图标' }}
         </button>
         <input
           ref="fileInputRef"
@@ -26,15 +24,19 @@
       </div>
     </div>
 
-    <div class="icon-lib-toolbar">
-      <div class="icon-lib-input-group">
-        <input
-          v-model.trim="faviconDomain"
-          type="text"
-          autocomplete="off"
-          placeholder="输入域名一键抓取网站图标（如 notion.so、linear.app）"
-          @keydown.enter.prevent="handleFetchFavicon"
-        />
+    <div class="settings-row icon-fetch-row">
+      <div class="settings-row-copy">
+        <strong>网站抓取</strong>
+      </div>
+      <input
+        v-model.trim="faviconDomain"
+        class="icon-domain-input"
+        type="text"
+        autocomplete="off"
+        placeholder="输入域名，如 notion.so"
+        @keydown.enter.prevent="handleFetchFavicon"
+      />
+      <div class="settings-actions">
         <button
           class="secondary-button"
           type="button"
@@ -42,79 +44,63 @@
           @click="handleFetchFavicon"
         >
           <Globe :size="15" />
-          {{ fetching ? '抓取中...' : '抓取 Favicon' }}
+          {{ fetching ? '抓取中...' : '抓取' }}
+        </button>
+        <button
+          v-if="iconStore.icons.length"
+          class="secondary-button"
+          type="button"
+          @click="showManager = !showManager"
+        >
+          <ChevronUp v-if="showManager" :size="15" />
+          <ChevronDown v-else :size="15" />
+          {{ showManager ? '收起管理' : '管理' }}
         </button>
       </div>
-
-      <details class="icon-lib-remote-config">
-        <summary>远端图标库清单地址（高级）</summary>
-        <div class="icon-lib-input-group remote-url-row">
-          <input
-            v-model.trim="manifestUrl"
-            type="url"
-            autocomplete="off"
-            :placeholder="iconStore.defaultManifestUrl || 'https://raw.githubusercontent.com/.../manifest.json'"
-          />
-          <button class="secondary-button" type="button" @click="resetManifestUrl">恢复默认</button>
-        </div>
-        <p v-if="iconStore.lastSync" class="muted sync-summary">
-          上次同步：{{ iconStore.lastSync.syncedAt }} · 共 {{ iconStore.lastSync.total }} 项（新增
-          {{ iconStore.lastSync.added }} / 更新 {{ iconStore.lastSync.updated }} / 跳过
-          {{ iconStore.lastSync.skipped }}<template v-if="iconStore.lastSync.failed"> / 失败 {{ iconStore.lastSync.failed }}</template>）
-        </p>
-      </details>
     </div>
 
-    <div v-if="iconStore.icons.length" class="icon-lib-grid">
-      <div v-for="icon in iconStore.icons" :key="icon.id" class="icon-lib-card">
-        <div class="account-icon icon-lib-avatar">
-          <img :src="icon.dataUrl" :alt="icon.name" />
-        </div>
-        <div class="icon-lib-info">
-          <template v-if="editingId === icon.id">
-            <input v-model.trim="editName" class="icon-edit-input" placeholder="图标名称" />
-            <input
-              v-model.trim="editAliases"
-              class="icon-edit-input"
-              placeholder="匹配别名，逗号分隔（如 notion, notion.so）"
-            />
-          </template>
-          <template v-else>
-            <strong :title="icon.name">{{ icon.name }}</strong>
-            <span class="icon-lib-meta">
-              {{ sourceLabel(icon.source) }}
-              <template v-if="icon.aliases.length"> · {{ icon.aliases.join(', ') }}</template>
-            </span>
-          </template>
-        </div>
-        <div class="icon-lib-actions">
-          <template v-if="editingId === icon.id">
-            <button class="icon-button" type="button" title="保存" @click="saveEdit(icon.id)">
-              <Check :size="15" />
-            </button>
-            <button class="icon-button" type="button" title="取消" @click="cancelEdit">
-              <X :size="15" />
-            </button>
-          </template>
-          <template v-else>
-            <button class="icon-button" type="button" title="编辑名称与匹配别名" @click="startEdit(icon)">
-              <Pencil :size="15" />
-            </button>
-            <button class="icon-button danger" type="button" title="删除图标" @click="removeIcon(icon)">
-              <Trash2 :size="15" />
-            </button>
-          </template>
+    <div v-if="showManager && iconStore.icons.length" class="icon-manager-panel">
+      <div class="icon-lib-grid">
+        <div v-for="icon in iconStore.icons" :key="icon.id" class="icon-lib-card">
+          <div class="account-icon icon-lib-avatar">
+            <img :src="icon.dataUrl" :alt="icon.name" />
+          </div>
+          <div class="icon-lib-info">
+            <template v-if="editingId === icon.id">
+              <input v-model.trim="editName" class="icon-edit-input" placeholder="名称" />
+              <input v-model.trim="editAliases" class="icon-edit-input" placeholder="别名，逗号分隔" />
+            </template>
+            <template v-else>
+              <strong :title="icon.name">{{ icon.name }}</strong>
+              <span class="icon-lib-meta">{{ sourceLabel(icon.source) }}</span>
+            </template>
+          </div>
+          <div class="icon-lib-actions">
+            <template v-if="editingId === icon.id">
+              <button class="icon-button" type="button" title="保存" @click="saveEdit(icon.id)">
+                <Check :size="15" />
+              </button>
+              <button class="icon-button" type="button" title="取消" @click="cancelEdit">
+                <X :size="15" />
+              </button>
+            </template>
+            <template v-else>
+              <button class="icon-button" type="button" title="编辑" @click="startEdit(icon)">
+                <Pencil :size="15" />
+              </button>
+              <button class="icon-button danger" type="button" title="删除" @click="removeIcon(icon)">
+                <Trash2 :size="15" />
+              </button>
+            </template>
+          </div>
         </div>
       </div>
     </div>
-    <p v-else class="muted icon-lib-empty">
-      暂无自定义或远端同步图标。可点击上方「上传图标」、输入域名抓取，或点击「同步远端图标库」。
-    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Check, Globe, Pencil, RefreshCw, Trash2, Upload, X } from 'lucide-vue-next'
+import { Check, ChevronDown, ChevronUp, Globe, Pencil, RefreshCw, Trash2, Upload, X } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 import type { IconItem } from '../../api/types'
 import { useBusStore } from '../../stores/bus'
@@ -127,7 +113,7 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
 const fetching = ref(false)
 const faviconDomain = ref('')
-const manifestUrl = ref('')
+const showManager = ref(false)
 
 const editingId = ref<number | null>(null)
 const editName = ref('')
@@ -135,10 +121,6 @@ const editAliases = ref('')
 
 onMounted(async () => {
   await iconStore.ensureLoaded()
-  const defaultUrl = await iconStore.loadDefaultManifestUrl()
-  if (!manifestUrl.value) {
-    manifestUrl.value = defaultUrl
-  }
 })
 
 const sourceLabel = (source: string) => {
@@ -205,18 +187,14 @@ const handleFetchFavicon = async () => {
 
 const handleSyncRemote = async () => {
   try {
-    const result = await iconStore.syncRemote(manifestUrl.value || undefined)
+    const result = await iconStore.syncRemote()
     bus.notify(
-      `远端图标同步完成：新增 ${result.added}，更新 ${result.updated}，跳过 ${result.skipped}`,
+      `同步完成：新增 ${result.added}，更新 ${result.updated}，跳过 ${result.skipped}`,
       'success'
     )
   } catch (error) {
     bus.notify(String(error), 'error')
   }
-}
-
-const resetManifestUrl = () => {
-  manifestUrl.value = iconStore.defaultManifestUrl
 }
 
 const startEdit = (icon: IconItem) => {
@@ -243,7 +221,7 @@ const saveEdit = async (id: number) => {
       aliases
     })
     cancelEdit()
-    bus.notify('图标信息已更新', 'success')
+    bus.notify('图标已更新', 'success')
   } catch (error) {
     bus.notify(String(error), 'error')
   }
@@ -252,6 +230,9 @@ const saveEdit = async (id: number) => {
 const removeIcon = async (icon: IconItem) => {
   try {
     await iconStore.remove(icon.id)
+    if (!iconStore.icons.length) {
+      showManager.value = false
+    }
     bus.notify(`已删除图标「${icon.name}」`, 'success')
   } catch (error) {
     bus.notify(String(error), 'error')
@@ -260,63 +241,48 @@ const removeIcon = async (icon: IconItem) => {
 </script>
 
 <style scoped>
-.icon-lib-toolbar {
+.icon-section-title {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.icon-lib-input-group {
-  display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 10px;
 }
 
-.icon-lib-input-group input {
+.icon-fetch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-domain-input {
   flex: 1;
   min-width: 0;
 }
 
-.icon-lib-remote-config {
-  font-size: 13px;
-  color: var(--text-muted, #64748b);
-}
-
-.icon-lib-remote-config summary {
-  cursor: pointer;
-  user-select: none;
-}
-
-.remote-url-row {
-  margin-top: 8px;
-}
-
-.sync-summary {
-  margin-top: 6px;
-  font-size: 12px;
+.icon-manager-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
 }
 
 .icon-lib-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
 }
 
 .icon-lib-card {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--border-subtle, #e2e8f0);
   border-radius: 10px;
   background: var(--surface-muted, #f8fafc);
 }
 
 .icon-lib-avatar {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
 }
 
@@ -325,7 +291,7 @@ const removeIcon = async (icon: IconItem) => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .icon-lib-info strong {
@@ -338,9 +304,6 @@ const removeIcon = async (icon: IconItem) => {
 .icon-lib-meta {
   font-size: 12px;
   color: var(--text-muted, #64748b);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .icon-edit-input {
@@ -350,13 +313,8 @@ const removeIcon = async (icon: IconItem) => {
 
 .icon-lib-actions {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
-}
-
-.icon-lib-empty {
-  margin-top: 12px;
-  font-size: 13px;
 }
 
 .hidden-file-input {

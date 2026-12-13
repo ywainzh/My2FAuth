@@ -45,12 +45,14 @@ import type { ImportPreview } from '../api/types'
 import { pickQrImageFiles } from '../composables/useDialog'
 import { useAccountStore } from '../stores/accountStore'
 import { useBusStore } from '../stores/bus'
+import { useIconStore } from '../stores/iconStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { displayService } from '../utils/format'
 import { findProvider } from '../utils/providers'
 
 const accounts = useAccountStore()
 const settings = useSettingsStore()
+const iconStore = useIconStore()
 const bus = useBusStore()
 const addDialogOpen = ref(false)
 const addMenuOpen = ref(false)
@@ -87,8 +89,12 @@ const serviceFilters = computed(() => {
     const current = counts.get(key)
     if (current) {
       current.count += 1
+      if (!current.logoUrl) {
+        current.logoUrl = iconStore.resolveProvider(serviceName, account.iconId).logoUrl
+      }
     } else {
-      counts.set(key, { key, label, count: 1, logoUrl: provider?.logoUrl })
+      const resolved = iconStore.resolveProvider(serviceName, account.iconId)
+      counts.set(key, { key, label, count: 1, logoUrl: resolved.logoUrl })
     }
   }
 
