@@ -58,8 +58,8 @@ import UiMono from '../ui/UiMono.vue'
 import { useClipboard } from '../../composables/useClipboard'
 import { useOtpTicker } from '../../composables/useOtpTicker'
 import { useBusStore } from '../../stores/bus'
+import { useIconStore } from '../../stores/iconStore'
 import { displayService, formatCode, maskCode } from '../../utils/format'
-import { providerForService } from '../../utils/providers'
 
 const props = defineProps<{
   account: AccountSummary
@@ -72,10 +72,11 @@ const emit = defineEmits<{
 
 const { copy } = useClipboard()
 const bus = useBusStore()
+const iconStore = useIconStore()
 const period = computed(() => props.account.period ?? 30)
 const { now, expiresIn, progress } = useOtpTicker(period.value)
 const serviceTitle = computed(() => displayService(props.account.service))
-const provider = computed(() => providerForService(serviceTitle.value))
+const provider = computed(() => iconStore.resolveProvider(serviceTitle.value, props.account.iconId))
 const timeStep = computed(() => Math.floor(now.value / period.value))
 const codeMasked = ref(props.masked ?? false)
 

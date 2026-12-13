@@ -8,6 +8,10 @@ use crate::error::Result;
 const MIGRATIONS: &[(&str, &str)] = &[
     ("001_init", include_str!("../../migrations/001_init.sql")),
     ("002_indexes", include_str!("../../migrations/002_indexes.sql")),
+    (
+        "003_icons_metadata",
+        include_str!("../../migrations/003_icons_metadata.sql"),
+    ),
 ];
 
 /// Runs all pending database migrations.

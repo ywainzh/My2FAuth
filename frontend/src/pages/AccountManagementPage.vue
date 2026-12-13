@@ -27,18 +27,18 @@
             <div class="management-account-identity">
               <div
                 class="account-icon management-account-icon"
-                :class="{ custom: providerFor(account.service).id === 'custom' }"
+                :class="{ custom: providerFor(account).id === 'custom' }"
                 :style="{
-                  color: providerFor(account.service).color,
-                  background: providerFor(account.service).background
+                  color: providerFor(account).color,
+                  background: providerFor(account).background
                 }"
               >
                 <img
-                  v-if="providerFor(account.service).logoUrl"
-                  :src="providerFor(account.service).logoUrl"
-                  :alt="providerFor(account.service).name"
+                  v-if="providerFor(account).logoUrl"
+                  :src="providerFor(account).logoUrl"
+                  :alt="providerFor(account).name"
                 />
-                <template v-else>{{ providerFor(account.service).logoText }}</template>
+                <template v-else>{{ providerFor(account).logoText }}</template>
               </div>
               <div class="management-account-copy">
                 <strong :title="displayService(account.service)">{{ displayService(account.service) }}</strong>
@@ -147,8 +147,8 @@ import UiMono from '../components/ui/UiMono.vue'
 import { pickAccountExportPath } from '../composables/useDialog'
 import { useBusStore } from '../stores/bus'
 import { useSettingsStore } from '../stores/settingsStore'
+import { useIconStore } from '../stores/iconStore'
 import { displayService } from '../utils/format'
-import { providerForService } from '../utils/providers'
 import googleLogo from '../assets/providers/google.svg'
 
 type QrSelection = {
@@ -190,7 +190,9 @@ async function loadManagedAccounts() {
   }
 }
 
-const providerFor = (service: string) => providerForService(displayService(service))
+const iconStore = useIconStore()
+const providerFor = (account: AccountSummary) =>
+  iconStore.resolveProvider(displayService(account.service), account.iconId)
 
 const qrKey = (accountId: number, format: AccountQrFormat) => `${accountId}:${format}`
 

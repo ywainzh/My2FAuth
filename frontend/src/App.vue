@@ -22,6 +22,7 @@ import CloseConfirmDialog from './components/desktop/CloseConfirmDialog.vue'
 import AppShell from './components/layout/AppShell.vue'
 import UpdateDialog from './components/update/UpdateDialog.vue'
 import { useBusStore } from './stores/bus'
+import { useIconStore } from './stores/iconStore'
 import { useSessionStore } from './stores/sessionStore'
 import { useUpdateStore } from './stores/updateStore'
 
@@ -29,6 +30,7 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 const bus = useBusStore()
+const icons = useIconStore()
 const updates = useUpdateStore()
 const closeDialogOpen = ref(false)
 let unlistenClose: (() => void) | undefined
@@ -36,6 +38,7 @@ let unlistenClose: (() => void) | undefined
 onMounted(async () => {
   await session.refreshStatus()
   if (!session.initialized || session.locked) router.replace('/unlock')
+  void icons.ensureLoaded()
   await updates.loadCurrentVersion()
   await updates.autoCheck()
   unlistenClose = await getCurrentWindow().onCloseRequested((event) => {

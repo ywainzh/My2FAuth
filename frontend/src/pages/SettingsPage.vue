@@ -89,6 +89,8 @@
         </div>
       </div>
 
+      <IconLibrarySettings />
+
       <div class="settings-section">
         <div class="settings-section-heading settings-heading-compact">
           <div class="settings-backup-heading">
@@ -130,6 +132,7 @@ import { useBusStore } from '../stores/bus'
 import { useSessionStore } from '../stores/sessionStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUpdateStore } from '../stores/updateStore'
+import IconLibrarySettings from '../components/settings/IconLibrarySettings.vue'
 import { backupReasonLabel } from '../utils/labels'
 
 const settings = useSettingsStore()

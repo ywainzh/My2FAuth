@@ -74,7 +74,7 @@ import UiMono from '../ui/UiMono.vue'
 import UiText from '../ui/UiText.vue'
 import { displayService } from '../../utils/format'
 import { otpTypeLabel } from '../../utils/labels'
-import { providerForService } from '../../utils/providers'
+import { useIconStore } from '../../stores/iconStore'
 
 const props = defineProps<{
   open: boolean
@@ -93,7 +93,9 @@ const duplicateCount = computed(() => props.preview.items.filter((item) => item.
 const issueCount = computed(() => props.preview.items.filter((item) => item.status === 'invalid' || item.status === 'unsupported').length)
 const importableCount = computed(() => readyCount.value + duplicateCount.value)
 
-const provider = (item: ImportPreviewItem) => providerForService(displayService(item.account?.service ?? ''))
+const iconStore = useIconStore()
+const provider = (item: ImportPreviewItem) =>
+  iconStore.resolveProvider(displayService(item.account?.service ?? ''), item.account?.iconId)
 
 const statusLabel = (status: ImportPreviewItem['status']) => {
   const labels: Record<ImportPreviewItem['status'], string> = {

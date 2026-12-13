@@ -45,8 +45,8 @@
 import { LoaderCircle, X } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import type { AccountSummary } from '../../api/types'
+import { useIconStore } from '../../stores/iconStore'
 import { displayService } from '../../utils/format'
-import { providerForService } from '../../utils/providers'
 import UiMono from '../ui/UiMono.vue'
 
 const props = defineProps<{
@@ -61,7 +61,10 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const provider = computed(() => providerForService(displayService(props.account?.service ?? '')))
+const iconStore = useIconStore()
+const provider = computed(() =>
+  iconStore.resolveProvider(displayService(props.account?.service ?? ''), props.account?.iconId)
+)
 
 const close = () => emit('close')
 

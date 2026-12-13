@@ -64,6 +64,7 @@ export type AccountDraft = {
   uri?: string
   iconMime?: string
   iconData?: string
+  iconId?: number
 }
 
 export type AppStatus = {
@@ -131,4 +132,28 @@ export type BackupStatus = {
   reason?: BackupStatusReason | null
   latestBackup?: BackupRow | null
   accountCount: number
+}
+
+export type IconItem = {
+  id: number
+  name: string
+  mime: string
+  source: 'custom' | 'favicon' | 'remote' | 'import' | string
+  aliases: string[]
+  color?: string | null
+  background?: string | null
+  remoteId?: string | null
+  dataUrl: string
+  createdAt: string
+  updatedAt?: string | null
+}
+
+export type RemoteIconSyncResult = {
+  total: number
+  added: number
+  updated: number
+  skipped: number
+  failed: number
+  syncedAt: string
+  manifestUrl: string
 }
