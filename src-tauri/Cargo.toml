@@ -1,6 +1,6 @@
 [package]
 name = "vaultick"
-version = "0.1.9"
+version = "0.1.10"
 description = "Vaultick 本地 Windows 桌面验证器"
 authors = ["Vaultick"]
 edition = "2021"
