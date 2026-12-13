@@ -2,7 +2,7 @@
   <div v-if="open" class="dialog-backdrop close-confirm-backdrop" @click.self="$emit('cancel')">
     <section class="close-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="close-confirm-title">
       <header class="close-confirm-header">
-        <h2 id="close-confirm-title">关闭 My2FAuth</h2>
+        <h2 id="close-confirm-title">关闭 Vaultick</h2>
         <button class="icon-button" type="button" aria-label="取消关闭" @click="$emit('cancel')">
           <X :size="19" />
         </button>

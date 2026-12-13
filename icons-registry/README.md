@@ -1,6 +1,6 @@
-# My2FAuth 远端图标库（免发版热更新）
+# Vaultick 远端图标库（免发版热更新）
 
-当需要为所有已安装的 My2FAuth 客户端新增账户头像时，无需重新构建或发布 exe：
+当需要为所有已安装的 Vaultick 客户端新增账户头像时，无需重新构建或发布 exe：
 
 1. 将新的图标文件（推荐 `.svg` 或 `.png`）放入 `icons-registry/icons/` 目录。
 2. 在 `icons-registry/manifest.json` 的 `icons` 数组中添加一条记录：

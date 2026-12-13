@@ -27,7 +27,11 @@ impl ImportParser for TwoFAuthJsonParser {
         let is_twofauth = json
             .get("app")
             .and_then(Value::as_str)
-            .map(|app| app.starts_with("2fauth_") || app.starts_with("My2FAuth"))
+            .map(|app| {
+                app.starts_with("2fauth_")
+                    || app.starts_with("Vaultick")
+                    || app.starts_with("My2FAuth")
+            })
             .unwrap_or(false)
             && json.get("data").and_then(Value::as_array).is_some();
         if is_twofauth {

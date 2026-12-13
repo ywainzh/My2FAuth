@@ -473,7 +473,7 @@ mod tests {
 
     #[test]
     fn decodes_external_sample_when_env_set() {
-        let Ok(path) = std::env::var("MY2FAUTH_TEST_QR_PATH") else {
+        let Ok(path) = std::env::var("VAULTICK_TEST_QR_PATH") else {
             return;
         };
         let decoded = decode_qr_image(&path).expect("failed to decode external QR sample");

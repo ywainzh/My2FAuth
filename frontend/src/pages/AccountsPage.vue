@@ -3,7 +3,21 @@
     <ServiceFilterBar v-if="serviceFilters.length > 0" v-model="activeService" :filters="serviceFilters" />
 
     <section class="content-stack">
+      <div v-if="initialLoading && accounts.accounts.length === 0" class="skeleton-grid" aria-busy="true" aria-label="正在加载账户">
+        <div v-for="n in 6" :key="n" class="skeleton-card">
+          <div class="skeleton-row">
+            <div class="skeleton-avatar skeleton-shimmer"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line short skeleton-shimmer"></div>
+              <div class="skeleton-line long skeleton-shimmer"></div>
+            </div>
+          </div>
+          <div class="skeleton-code skeleton-shimmer"></div>
+          <div class="skeleton-footer skeleton-shimmer"></div>
+        </div>
+      </div>
       <AccountList
+        v-else
         :accounts="filteredAccounts"
         :masked="settings.settings?.showOtpAsDots"
         @add="addMenuOpen = true"
@@ -61,6 +75,7 @@ const importPreview = ref<ImportPreview>()
 const committingImport = ref(false)
 const importCommitError = ref('')
 const activeService = ref('all')
+const initialLoading = ref(true)
 
 const PINNED_SERVICE_ORDER = new Map([
   ['google', 0],
@@ -71,7 +86,11 @@ const PINNED_SERVICE_ORDER = new Map([
 
 onMounted(async () => {
   window.addEventListener('paste', handleWindowPaste)
-  await Promise.all([accounts.load(true), settings.load()])
+  try {
+    await Promise.all([accounts.load(true), settings.load()])
+  } finally {
+    initialLoading.value = false
+  }
 })
 
 onBeforeUnmount(() => {

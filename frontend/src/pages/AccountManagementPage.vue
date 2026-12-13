@@ -342,6 +342,6 @@ const defaultExportName = (account: AccountSummary) => {
     .replace(/-+/g, '-')
     .replace(/^[.\s-]+|[.\s-]+$/g, '')
     .slice(0, 80)
-  return `my2fauth-${safeName || `account-${account.id}`}.json`
+  return `vaultick-${safeName || `account-${account.id}`}.json`
 }
 </script>

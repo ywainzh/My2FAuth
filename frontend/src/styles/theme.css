@@ -1,31 +1,67 @@
-:root {
-  --bg-sidebar: #eef2fa;
-  --bg-sidebar-end: #ebeef9;
-  --bg-sidebar-hover: rgba(79, 70, 229, 0.065);
-  --bg-sidebar-active: #ffffff;
-  --text-sidebar: #57637a;
-  --text-sidebar-hover: #26314a;
-  --text-sidebar-active: #4f46e5;
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-  --bg-main: #f6f8fc;
-  --bg-topbar: rgba(255, 255, 255, 0.84);
+  --bg-main: #13151e;
+  --bg-topbar: rgba(24, 27, 40, 0.88);
+  --bg-card: #1e2130;
+  --bg-subtle: #25293a;
+  --bg-input: #171a26;
+  --surface-muted: #222638;
+
+  --primary: #8b5cf6;
+  --primary-hover: #7c3aed;
+  --primary-bright: #a855f7;
+  --accent: #c056ff;
+  --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #c056ff 100%);
+  --primary-soft: rgba(139, 92, 246, 0.16);
+  --primary-soft-hover: rgba(139, 92, 246, 0.24);
+  --primary-border: rgba(168, 85, 247, 0.38);
+  --focus-ring: rgba(139, 92, 246, 0.32);
+
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --warning-text: #fcd34d;
+  --danger: #f43f5e;
+  --danger-hover: #e11d48;
+  --danger-soft: rgba(244, 63, 94, 0.16);
+  --danger-border: rgba(244, 63, 94, 0.35);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(139, 92, 246, 0.28);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.52);
+  --shadow-dialog: 0 28px 72px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-main: #f5f6fb;
+  --bg-topbar: rgba(255, 255, 255, 0.88);
   --bg-card: #ffffff;
-  --bg-subtle: #f1f4fb;
-  --bg-input: #f8faff;
+  --bg-subtle: #f1effa;
+  --bg-input: #f7f6fc;
+  --surface-muted: #f7f6fc;
 
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-bright: #6366f1;
-  --accent: #7c6bf0;
-  --primary-soft: #eef2ff;
-  --primary-soft-hover: #e0e7ff;
-  --primary-border: #c7d2fe;
-  --focus-ring: rgba(79, 70, 229, 0.22);
+  --primary: #7c5cff;
+  --primary-hover: #6d47f5;
+  --primary-bright: #936eff;
+  --accent: #a855f7;
+  --primary-gradient: linear-gradient(135deg, #7c5cff 0%, #a855f7 100%);
+  --primary-soft: #f3efff;
+  --primary-soft-hover: #e9e2ff;
+  --primary-border: #d8ccff;
+  --focus-ring: rgba(124, 92, 255, 0.22);
 
-  --text-main: #182033;
-  --text-muted: #616e85;
-  --border-color: #e2e8f4;
-  --border-subtle: #eef2f9;
+  --text-main: #1e2235;
+  --text-muted: #64748b;
+  --border-color: #e6e7f2;
+  --border-subtle: #eff0f8;
 
   --warning: #d97706;
   --warning-soft: #fef3c7;
@@ -35,15 +71,15 @@
   --danger-soft: #fff1f2;
   --danger-border: #fecdd3;
 
-  --shadow-card: 0 1px 2px rgba(24, 32, 51, 0.04), 0 4px 14px rgba(79, 70, 229, 0.04);
-  --shadow-card-hover: 0 4px 12px rgba(24, 32, 51, 0.05), 0 10px 24px rgba(79, 70, 229, 0.08);
-  --shadow-popover: 0 14px 36px rgba(24, 32, 51, 0.12), 0 2px 8px rgba(79, 70, 229, 0.06);
-  --shadow-dialog: 0 24px 64px rgba(24, 32, 51, 0.18), 0 4px 16px rgba(79, 70, 229, 0.08);
+  --shadow-card: 0 1px 2px rgba(30, 34, 53, 0.04), 0 6px 18px rgba(124, 92, 255, 0.05);
+  --shadow-card-hover: 0 6px 16px rgba(30, 34, 53, 0.06), 0 12px 28px rgba(124, 92, 255, 0.11);
+  --shadow-popover: 0 14px 36px rgba(30, 34, 53, 0.12), 0 2px 8px rgba(124, 92, 255, 0.08);
+  --shadow-dialog: 0 24px 64px rgba(30, 34, 53, 0.18), 0 4px 16px rgba(124, 92, 255, 0.1);
 }
 
 .app-shell {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   background: var(--bg-main);
 }
@@ -255,7 +291,7 @@ small {
 }
 
 .topbar-search input:focus {
-  background: #ffffff;
+  background: var(--bg-card);
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
@@ -490,7 +526,7 @@ small {
   height: 10px;
   border: 2px solid #ffffff;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 .management-qr-frame {
@@ -539,7 +575,7 @@ small {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-dialog);
 }
 
@@ -675,7 +711,7 @@ textarea::placeholder {
 input:focus,
 select:focus,
 textarea:focus {
-  background: #ffffff;
+  background: var(--bg-card);
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
@@ -748,7 +784,7 @@ textarea:focus {
   min-height: 34px;
   height: 34px;
   border: 1px solid var(--border-color);
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-muted);
 }
 
@@ -783,7 +819,7 @@ textarea:focus {
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 0 12px;
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 .search-box input {
@@ -813,7 +849,7 @@ textarea:focus {
   border-radius: 999px;
   min-height: 32px;
   padding: 0 12px;
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
@@ -834,6 +870,8 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
+  /* Keep original brand colors readable on dark chips and in the overflow menu. */
+  background: #f1f5f9;
   overflow: hidden;
 }
 
@@ -921,7 +959,7 @@ textarea:focus {
   padding: 6px;
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-popover);
   animation: service-filter-menu-in 140ms ease-out;
 }
@@ -1455,7 +1493,7 @@ textarea:focus {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: 0 1px 3px rgba(24, 32, 51, 0.22);
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1550,7 +1588,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 9px;
   padding: 10px 12px;
@@ -1649,7 +1687,7 @@ textarea:focus {
   gap: 12px;
   padding: 32px;
   text-align: center;
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-muted);
 }
 
@@ -1738,7 +1776,7 @@ textarea:focus {
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-popover);
   transform-origin: right bottom;
   animation: account-add-menu-in 150ms ease-out;
@@ -1753,7 +1791,7 @@ textarea:focus {
   gap: 12px;
   border: 0;
   padding: 12px 15px;
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-main);
   text-align: left;
   transition: background 140ms ease;
@@ -1765,8 +1803,12 @@ textarea:focus {
 
 .account-add-menu button:hover,
 .account-add-menu button:focus-visible {
-  outline: 0;
-  background: #f6f8ff;
+  background: var(--bg-subtle);
+}
+
+.account-add-menu button:focus-visible {
+  outline: 2px solid var(--primary-bright);
+  outline-offset: -2px;
 }
 
 .account-add-menu button > span:last-child {
@@ -1785,6 +1827,11 @@ textarea:focus {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 400;
+}
+
+.account-add-menu button:hover small,
+.account-add-menu button:focus-visible small {
+  color: var(--text-main);
 }
 
 .account-add-option-icon {
@@ -1843,7 +1890,7 @@ textarea:focus {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
@@ -1891,7 +1938,7 @@ textarea:focus {
   z-index: 1;
   margin-top: auto;
   padding: 14px 0 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #ffffff 24%);
+  background: var(--bg-card);
 }
 
 .dialog-error {
@@ -1914,7 +1961,7 @@ textarea:focus {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-dialog);
 }
 
@@ -2077,7 +2124,7 @@ textarea:focus {
   display: grid;
   gap: 16px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 20px;
@@ -2111,7 +2158,7 @@ textarea:focus {
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-dialog);
 }
 
@@ -2238,7 +2285,7 @@ textarea:focus {
 }
 
 .danger-ghost-button {
-  background: #ffffff;
+  background: var(--bg-card);
   border-color: var(--danger-border);
   color: var(--danger);
 }
@@ -2361,7 +2408,7 @@ textarea:focus {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 22px;
@@ -2745,5 +2792,396 @@ textarea:focus {
   .account-card,
   .floating-add-button {
     transition: none;
+  }
+}
+
+/* === Vaultick Topbar Navigation & Dual-Theme Overrides === */
+
+.workspace {
+  flex: 1;
+}
+
+.topbar {
+  height: 64px;
+  padding: 0 28px;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-topbar);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+
+.topbar-brand .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.28);
+}
+
+.topbar-brand strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.topbar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.topbar-nav a:hover {
+  color: var(--text-main);
+  background: var(--primary-soft);
+}
+
+.topbar-nav a.router-link-active {
+  color: #ffffff;
+  background: var(--primary-gradient);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+}
+
+.theme-toggle-btn {
+  border-radius: 10px;
+}
+
+/* Violet gradient primary buttons & active chips */
+.primary-button,
+.fab-button {
+  background: var(--primary-gradient);
+  border: 0;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.32);
+}
+
+.primary-button:hover:not(:disabled),
+.fab-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(139, 92, 246, 0.44);
+}
+
+.filter-chip.active {
+  background: var(--primary-gradient);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.32);
+}
+
+/* Dark mode surface & control overrides for legacy hardcoded light backgrounds */
+:root[data-theme='dark'] .topbar-search input,
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+:root[data-theme='dark'] .topbar-search input:focus,
+:root[data-theme='dark'] input:focus,
+:root[data-theme='dark'] select:focus,
+:root[data-theme='dark'] textarea:focus {
+  background: #1b1f2e;
+  border-color: var(--primary);
+}
+
+:root[data-theme='dark'] .account-card,
+:root[data-theme='dark'] .settings-section,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .unlock-panel,
+:root[data-theme='dark'] .dialog-card,
+:root[data-theme='dark'] .modal-card,
+:root[data-theme='dark'] .management-table-wrap,
+:root[data-theme='dark'] .service-filter-menu,
+:root[data-theme='dark'] .add-menu-popover {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .secondary-button,
+:root[data-theme='dark'] .icon-button,
+:root[data-theme='dark'] .filter-chip:not(.active) {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .secondary-button:hover:not(:disabled),
+:root[data-theme='dark'] .icon-button:hover:not(:disabled),
+:root[data-theme='dark'] .filter-chip:not(.active):hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .otp-code,
+:root[data-theme='dark'] .account-heading strong,
+:root[data-theme='dark'] .settings-section h2,
+:root[data-theme='dark'] .settings-row strong {
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .pill {
+  background: var(--primary-soft);
+  color: #c4b5fd;
+  border-color: var(--primary-border);
+}
+
+:root[data-theme='dark'] .backup-row code {
+  background: var(--bg-input);
+  color: #cbd5e1;
+  border-color: var(--border-color);
+}
+
+/* === Custom Scrollbars (Dark & Light) === */
+:root[data-theme='dark'] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) #13151e;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #13151e;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+  border: 2px solid #13151e;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.55);
+}
+
+:root[data-theme='light'] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+}
+
+:root[data-theme='light'] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-theme='light'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* === Dark Mode Overrides for Management Page & Dialogs === */
+:root[data-theme='dark'] .dialog,
+:root[data-theme='dark'] .dialog-panel,
+:root[data-theme='dark'] .management-qr-dialog,
+:root[data-theme='dark'] .management-panel {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .management-account-row {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .management-account-row:hover,
+:root[data-theme='dark'] .management-account-row:focus-within {
+  background: #2b3044;
+  border-color: var(--primary-border);
+}
+
+:root[data-theme='dark'] .management-qr-frame {
+  background: #ffffff;
+  border-color: var(--border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .management-account-copy strong,
+:root[data-theme='dark'] .management-qr-account-copy strong {
+  color: var(--text-main);
+}
+
+:root[data-theme='dark'] .management-type-badge,
+:root[data-theme='dark'] .management-qr-type,
+:root[data-theme='dark'] .management-count {
+  background: var(--primary-soft);
+  color: #c4b5fd;
+  border-color: var(--primary-border);
+}
+
+/* === Switch Input High-Contrast Toggle (Dark & Light) === */
+.switch-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  position: relative;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  flex-shrink: 0;
+}
+
+.switch-input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.switch-input:checked {
+  background: var(--primary-gradient);
+  border-color: transparent;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+}
+
+.switch-input:checked::after {
+  transform: translateX(20px);
+  background: #ffffff;
+}
+
+:root[data-theme='dark'] .backup-row:hover,
+:root[data-theme='dark'] .settings-row:hover,
+:root[data-theme='dark'] .add-menu-item:hover {
+  background: var(--bg-subtle);
+}
+
+:root[data-theme='dark'] .empty-state {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+/* === Accounts Loading Skeleton === */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.skeleton-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-line.short {
+  width: 46%;
+}
+
+.skeleton-line.long {
+  width: 72%;
+}
+
+.skeleton-code {
+  height: 36px;
+  width: 62%;
+  margin: 4px auto;
+  border-radius: 10px;
+}
+
+.skeleton-footer {
+  height: 14px;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    rgba(139, 92, 246, 0.14) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: vaultick-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes vaultick-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }

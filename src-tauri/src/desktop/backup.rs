@@ -49,7 +49,7 @@ fn create_backup_in_dir(
     conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
     fs::create_dir_all(bundle_dir)?;
 
-    let sqlite_dest = bundle_dir.join("my2fauth.sqlite3");
+    let sqlite_dest = bundle_dir.join("vaultick.sqlite3");
     fs::copy(source_db, &sqlite_dest)?;
     let digest = sha256_file(&sqlite_dest)?;
 
@@ -74,7 +74,7 @@ fn create_backup_in_dir(
     }
     if !qr_export.skipped.is_empty() {
         let mut lines = vec![
-            "以下账户因 Google Authenticator 迁移格式限制未能生成谷歌二维码（已完整保存在 my2fauth.sqlite3 与 accounts.json 中）："
+            "以下账户因 Google Authenticator 迁移格式限制未能生成谷歌二维码（已完整保存在 vaultick.sqlite3 与 accounts.json 中）："
                 .to_string(),
             String::new(),
         ];
@@ -86,12 +86,12 @@ fn create_backup_in_dir(
 
     let now = now_string();
     let manifest = serde_json::json!({
-        "app": "My2FAuth",
+        "app": "Vaultick",
         "createdAt": now,
         "reason": reason,
         "accountCount": details.len(),
         "formats": {
-            "sqlite": "my2fauth.sqlite3",
+            "sqlite": "vaultick.sqlite3",
             "json": "accounts.json",
             "googleAuthenticatorQr": {
                 "exportedCount": qr_export.exported_count,
@@ -325,7 +325,7 @@ mod tests {
     #[test]
     fn resolves_existing_file_and_bundle_dir_inside_backup_dir() {
         let dir = tempdir().unwrap();
-        let backup_file = dir.path().join("my2fauth-manual.sqlite3");
+        let backup_file = dir.path().join("vaultick-manual.sqlite3");
         fs::write(&backup_file, b"sqlite").unwrap();
 
         let (resolved_dir, selected_file) =
@@ -333,7 +333,7 @@ mod tests {
         assert_eq!(resolved_dir, fs::canonicalize(dir.path()).unwrap());
         assert_eq!(selected_file, Some(fs::canonicalize(&backup_file).unwrap()));
 
-        let bundle = dir.path().join("my2fauth-20261202-manual");
+        let bundle = dir.path().join("vaultick-20261202-manual");
         fs::create_dir_all(&bundle).unwrap();
         let (resolved_bundle, selected_for_bundle) =
             resolve_backup_open_target(dir.path(), bundle.to_str());
@@ -380,7 +380,7 @@ mod tests {
     #[test]
     fn multi_format_backup_creates_sqlite_json_and_scannable_google_qr() {
         let dir = tempdir().unwrap();
-        let db_path = dir.path().join("my2fauth.sqlite3");
+        let db_path = dir.path().join("vaultick.sqlite3");
         let mut conn = Connection::open(&db_path).unwrap();
         run_migrations(&conn).unwrap();
 
@@ -402,10 +402,10 @@ mod tests {
         )
         .unwrap();
 
-        let bundle_dir = dir.path().join("my2fauth-test-manual");
+        let bundle_dir = dir.path().join("vaultick-test-manual");
         let row = create_backup_in_dir(&conn, None, &db_path, &bundle_dir, "manual").unwrap();
         assert_eq!(row.path, bundle_dir.to_string_lossy());
-        assert!(bundle_dir.join("my2fauth.sqlite3").is_file());
+        assert!(bundle_dir.join("vaultick.sqlite3").is_file());
         assert!(bundle_dir.join("accounts.json").is_file());
         assert!(bundle_dir.join("manifest.json").is_file());
 
@@ -432,7 +432,7 @@ mod tests {
     #[test]
     fn backup_status_detects_never_up_to_date_outdated_and_missing() {
         let dir = tempdir().unwrap();
-        let db_path = dir.path().join("my2fauth.sqlite3");
+        let db_path = dir.path().join("vaultick.sqlite3");
         let mut conn = Connection::open(&db_path).unwrap();
         run_migrations(&conn).unwrap();
 

@@ -2,17 +2,31 @@ use std::fs;
 
 use base64::Engine;
 use image::Luma;
-use my2fauth_lib::domain::account::{AccountDetail, OtpAlgorithm, OtpType};
-use my2fauth_lib::domain::import::{ImportInput, ImportOptions};
-use my2fauth_lib::import_export::exporters::twofauth_json;
-use my2fauth_lib::import_export::parsers::google_migration::google_auth;
-use my2fauth_lib::import_export::registry;
-use my2fauth_lib::otp::base32::decode_secret;
+use vaultick_lib::domain::account::{AccountDetail, OtpAlgorithm, OtpType};
+use vaultick_lib::domain::import::{ImportInput, ImportOptions};
+use vaultick_lib::import_export::exporters::twofauth_json;
+use vaultick_lib::import_export::parsers::google_migration::google_auth;
+use vaultick_lib::import_export::registry;
+use vaultick_lib::otp::base32::decode_secret;
 use prost::Message;
 use qrcode::QrCode;
 
 const TEST_SECRET: &str = "STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH";
-const TEST_URI: &str = "otpauth://totp/My2FAuth-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH&issuer=My2FAuth-Test&period=30&digits=6";
+const TEST_URI: &str = "otpauth://totp/Vaultick-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH&issuer=Vaultick-Test&period=30&digits=6";
+
+#[test]
+fn legacy_my2fauth_json_backup_remains_importable_after_rebranding() {
+    let exported = twofauth_json::export(&[test_account_detail()]).unwrap();
+    let mut json: serde_json::Value = serde_json::from_str(&exported).unwrap();
+    json["app"] = serde_json::json!("My2FAuth_v0.1.0");
+    let preview = registry::parse_import(
+        &ImportInput { path: None, payload: Some(json.to_string()) },
+        &ImportOptions::default(),
+    ).unwrap();
+    assert_eq!(preview.format, "twofauth_json");
+    assert_eq!(preview.items.len(), 1);
+    assert_eq!(preview.items[0].account.as_ref().unwrap().secret, TEST_SECRET);
+}
 
 #[test]
 fn twofauth_json_export_import_round_trip_preserves_account_fields() {
@@ -29,7 +43,7 @@ fn twofauth_json_export_import_round_trip_preserves_account_fields() {
     assert_eq!(preview.format, "twofauth_json");
     assert_eq!(preview.items.len(), 1);
     let account = preview.items[0].account.as_ref().unwrap();
-    assert_eq!(account.service, "My2FAuth-Test");
+    assert_eq!(account.service, "Vaultick-Test");
     assert_eq!(account.account_name, "test@example.com");
     assert_eq!(account.otp_type, OtpType::Totp);
     assert_eq!(account.algorithm, OtpAlgorithm::Sha1);
@@ -56,7 +70,7 @@ fn google_authenticator_migration_protobuf_parses_test_account() {
     assert_eq!(preview.format, "google_migration");
     assert_eq!(preview.items.len(), 1);
     let account = preview.items[0].account.as_ref().unwrap();
-    assert_eq!(account.service, "My2FAuth-Test");
+    assert_eq!(account.service, "Vaultick-Test");
     assert_eq!(account.account_name, "test@example.com");
     assert_eq!(account.otp_type, OtpType::Totp);
     assert_eq!(account.algorithm, OtpAlgorithm::Sha1);
@@ -89,7 +103,7 @@ fn google_migration_without_issuer_extracts_service_from_name_prefix() {
 fn parse_google_migration_parameter(
     name: &str,
     issuer: &str,
-) -> my2fauth_lib::domain::import::ImportPreview {
+) -> vaultick_lib::domain::import::ImportPreview {
     registry::parse_import(
         &ImportInput {
             path: None,
@@ -101,7 +115,7 @@ fn parse_google_migration_parameter(
 }
 
 fn google_migration_uri() -> String {
-    google_migration_uri_for("My2FAuth-Test:test@example.com", "My2FAuth-Test")
+    google_migration_uri_for("Vaultick-Test:test@example.com", "Vaultick-Test")
 }
 
 fn google_migration_uri_for(name: &str, issuer: &str) -> String {
@@ -333,7 +347,7 @@ fn missing_file_returns_filesystem_error() {
     assert!(error.to_string().contains("文件系统错误"));
 }
 
-fn parse_fixture(payload: &str) -> my2fauth_lib::domain::import::ImportPreview {
+fn parse_fixture(payload: &str) -> vaultick_lib::domain::import::ImportPreview {
     registry::parse_import(
         &ImportInput {
             path: None,
@@ -357,7 +371,7 @@ fn write_qr_image(path: &std::path::Path, payload: &str) {
 fn test_account_detail() -> AccountDetail {
     AccountDetail {
         id: 1,
-        service: "My2FAuth-Test".to_string(),
+        service: "Vaultick-Test".to_string(),
         account_name: "test@example.com".to_string(),
         otp_type: OtpType::Totp,
         algorithm: OtpAlgorithm::Sha1,

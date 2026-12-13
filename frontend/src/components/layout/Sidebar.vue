@@ -1,9 +1,9 @@
 <template>
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark"><img :src="appLogo" alt="My2FAuth" /></div>
+      <div class="brand-mark"><img :src="appLogo" alt="Vaultick" /></div>
       <div>
-        <UiHeading as="strong" variant="brand">My2FAuth</UiHeading>
+        <UiHeading as="strong" variant="brand">Vaultick</UiHeading>
         <UiText as="span" variant="caption" tone="muted">本地保险库</UiText>
       </div>
     </div>

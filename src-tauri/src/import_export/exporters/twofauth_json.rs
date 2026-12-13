@@ -28,7 +28,7 @@ pub fn export(accounts: &[AccountDetail]) -> Result<String> {
         })
         .collect();
     let root = ExportRoot {
-        app: "My2FAuth_v0.1.0".to_string(),
+        app: "Vaultick_v0.1.0".to_string(),
         schema: 1,
         datetime: crate::desktop::paths::now_string(),
         data,

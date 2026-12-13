@@ -1,9 +1,9 @@
-# My2FAuth 标准打包与 GitHub Release 发布流程
+# Vaultick 标准打包与 GitHub Release 发布流程
 
-本文档是 My2FAuth 的唯一标准打包说明，供开发者和后续 Agent 执行。所有命令均以 Windows PowerShell 为准，并假设仓库位于：
+本文档是 Vaultick 的唯一标准打包说明，供开发者和后续 Agent 执行。所有命令均以 Windows PowerShell 为准，并假设仓库位于：
 
 ```text
-C:\Users\zhouyuan\Desktop\Project\Code\My2FAuth
+C:\Users\zhouyuan\Desktop\Project\Code\Vaultick
 ```
 
 ## 1. 打包类型与授权边界
@@ -18,11 +18,11 @@ C:\Users\zhouyuan\Desktop\Project\Code\My2FAuth
 
 ## 2. 项目固定信息
 
-- GitHub 仓库：`https://github.com/ywainzh/My2FAuth`
+- GitHub 仓库：`https://github.com/ywainzh/Vaultick`
 - 默认分支：`main`
-- Windows updater endpoint：`https://github.com/ywainzh/My2FAuth/releases/latest/download/latest.json`
+- Windows updater endpoint：`https://github.com/ywainzh/Vaultick/releases/latest/download/latest.json`
 - updater 平台键：`windows-x86_64`
-- updater 使用的安装包：NSIS `My2FAuth_<version>_x64-setup.exe`
+- updater 使用的安装包：NSIS `Vaultick_<version>_x64-setup.exe`
 - Tauri 配置：`src-tauri/tauri.conf.json`
 - Rust 配置：`src-tauri/Cargo.toml`
 - 前端配置：`frontend/package.json`
@@ -37,7 +37,7 @@ C:\Users\zhouyuan\Desktop\Project\Code\My2FAuth
 进入仓库：
 
 ```powershell
-$Repo = 'C:\Users\zhouyuan\Desktop\Project\Code\My2FAuth'
+$Repo = 'C:\Users\zhouyuan\Desktop\Project\Code\Vaultick'
 Set-Location -LiteralPath $Repo
 ```
 
@@ -83,7 +83,7 @@ cargo test --manifest-path .\src-tauri\Cargo.toml
 必须运行完整 Tauri debug build，并通过临时配置文件覆盖前端构建命令。不要把 JSON 字符串直接作为 `--config` 参数传给 Windows 下的 Tauri CLI，否则内部双引号可能被命令行参数解析剥离：
 
 ```powershell
-$BuildOverridePath = Join-Path ([IO.Path]::GetTempPath()) 'my2fauth-tauri-build.override.json'
+$BuildOverridePath = Join-Path ([IO.Path]::GetTempPath()) 'vaultick-tauri-build.override.json'
 $BuildOverride = @{
   build = @{
     beforeBuildCommand = 'npm run build'
@@ -107,12 +107,12 @@ try {
 
 不得用裸 `cargo build` 代替。裸构建的程序可能尝试连接 `127.0.0.1:1420`，依赖正在运行的 Vite 开发服务器，不能作为交付给用户的 debug 包。
 
-`cargo test`、`cargo build`、`cargo check` 必须全部在本节之前完成。Tauri debug build 必须是最后一个写入 `target\debug\my2fauth.exe` 的 Cargo 命令；构建后再次运行 Cargo 命令会覆盖该 EXE，使其重新连接 `127.0.0.1:1420`。
+`cargo test`、`cargo build`、`cargo check` 必须全部在本节之前完成。Tauri debug build 必须是最后一个写入 `target\debug\vaultick.exe` 的 Cargo 命令；构建后再次运行 Cargo 命令会覆盖该 EXE，使其重新连接 `127.0.0.1:1420`。
 
 ### 4.3 验证与交付
 
 ```powershell
-$DebugExe = Join-Path $Repo 'src-tauri\target\debug\my2fauth.exe'
+$DebugExe = Join-Path $Repo 'src-tauri\target\debug\vaultick.exe'
 if (-not (Test-Path -LiteralPath $DebugExe)) {
   throw "Debug executable not found: $DebugExe"
 }
@@ -138,7 +138,7 @@ Get-FileHash -LiteralPath $DebugExe -Algorithm SHA256
 给用户的标准回复必须包含可点击路径和更新时间：
 
 ```markdown
-[打开 dev/debug 包](C:/Users/zhouyuan/Desktop/Project/Code/My2FAuth/src-tauri/target/debug/my2fauth.exe)
+[打开 dev/debug 包](C:/Users/zhouyuan/Desktop/Project/Code/Vaultick/src-tauri/target/debug/vaultick.exe)
 ```
 
 dev/debug 构建到此结束，不上传 GitHub，不生成 Release，不覆盖线上 `latest.json`。
@@ -170,7 +170,7 @@ git rev-parse origin/main
 ```powershell
 $Version = '0.1.4'
 $Tag = "v$Version"
-$RepoSlug = 'ywainzh/My2FAuth'
+$RepoSlug = 'ywainzh/Vaultick'
 ```
 
 检查版本是否已占用：
@@ -187,7 +187,7 @@ if (git ls-remote --tags origin "refs/tags/$Tag") { throw "Remote tag already ex
 1. `frontend/package.json`
 2. `src-tauri/tauri.conf.json`
 3. `src-tauri/Cargo.toml` 中 `[package]` 的 `version`
-4. `src-tauri/Cargo.lock` 中 `name = "my2fauth"` 对应的 `version`
+4. `src-tauri/Cargo.lock` 中 `name = "vaultick"` 对应的 `version`
 
 修改前三个文件后运行 Cargo 命令，让 `Cargo.lock` 自动同步：
 
@@ -201,7 +201,7 @@ cargo check --manifest-path .\src-tauri\Cargo.toml
 $FrontendVersion = (Get-Content .\frontend\package.json -Raw | ConvertFrom-Json).version
 $TauriVersion = (Get-Content .\src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
 $CargoVersion = (Select-String -Path .\src-tauri\Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
-$LockVersion = (Select-String -Path .\src-tauri\Cargo.lock -Pattern '^name = "my2fauth"$' -Context 0,1).Context.PostContext[0] -replace '^version = "([^"]+)"$', '$1'
+$LockVersion = (Select-String -Path .\src-tauri\Cargo.lock -Pattern '^name = "vaultick"$' -Context 0,1).Context.PostContext[0] -replace '^version = "([^"]+)"$', '$1'
 
 $Versions = @(@($FrontendVersion, $TauriVersion, $CargoVersion, $LockVersion) | Select-Object -Unique)
 if ($Versions.Count -ne 1 -or $Versions[0] -ne $Version) {
@@ -224,7 +224,7 @@ cargo test --manifest-path .\src-tauri\Cargo.toml
 
 - `TAURI_SIGNING_PRIVATE_KEY`
 
-`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 是 Tauri 约定的可选密码变量。当前 My2FAuth updater 私钥由 `signer generate --ci` 生成，密码为空，因此不持久化该变量；正式构建时在当前进程中显式设为空字符串。
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 是 Tauri 约定的可选密码变量。当前 Vaultick updater 私钥由 `signer generate --ci` 生成，密码为空，因此不持久化该变量；正式构建时在当前进程中显式设为空字符串。
 
 用户级环境变量不会自动注入已经运行中的 PowerShell、Codex 或其他 Agent 进程。每次正式构建前必须从 User scope 加载私钥到当前进程，并只检查状态，不得输出变量值：
 
@@ -254,7 +254,7 @@ if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
 ### 5.5 构建正式安装包和 updater 签名
 
 ```powershell
-$BuildOverridePath = Join-Path ([IO.Path]::GetTempPath()) 'my2fauth-tauri-build.override.json'
+$BuildOverridePath = Join-Path ([IO.Path]::GetTempPath()) 'vaultick-tauri-build.override.json'
 $BuildOverride = @{
   build = @{
     beforeBuildCommand = 'npm run build'
@@ -280,9 +280,9 @@ try {
 
 ```powershell
 $BundleDir = Join-Path $Repo 'src-tauri\target\release\bundle'
-$Nsis = Join-Path $BundleDir "nsis\My2FAuth_${Version}_x64-setup.exe"
+$Nsis = Join-Path $BundleDir "nsis\Vaultick_${Version}_x64-setup.exe"
 $NsisSig = "$Nsis.sig"
-$Msi = Join-Path $BundleDir "msi\My2FAuth_${Version}_x64_en-US.msi"
+$Msi = Join-Path $BundleDir "msi\Vaultick_${Version}_x64_en-US.msi"
 $MsiSig = "$Msi.sig"
 
 $RequiredArtifacts = @($Nsis, $NsisSig, $Msi, $MsiSig)
@@ -328,10 +328,10 @@ if ($Platform.signature -ne $ExpectedSignature) { throw 'latest.json signature m
 最终应有 5 个 Release 资产：
 
 ```text
-My2FAuth_<version>_x64-setup.exe
-My2FAuth_<version>_x64-setup.exe.sig
-My2FAuth_<version>_x64_en-US.msi
-My2FAuth_<version>_x64_en-US.msi.sig
+Vaultick_<version>_x64-setup.exe
+Vaultick_<version>_x64-setup.exe.sig
+Vaultick_<version>_x64_en-US.msi
+Vaultick_<version>_x64_en-US.msi.sig
 latest.json
 ```
 
@@ -346,7 +346,7 @@ git diff -- frontend/package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml
 
 git add -- frontend/package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock
 git commit -m "Release $Version"
-git tag -a $Tag -m "My2FAuth $Tag"
+git tag -a $Tag -m "Vaultick $Tag"
 ```
 
 如果功能改动尚未提交，应先按实际范围创建功能提交，再创建版本发布提交。不得遗漏需要发布的代码，也不得顺手提交用户的无关文件。
@@ -417,7 +417,7 @@ try {
     $LatestJson `
     --repo $RepoSlug `
     --verify-tag `
-    --title "My2FAuth $Tag" `
+    --title "Vaultick $Tag" `
     --notes $ReleaseNotes
 
   if ($LASTEXITCODE -ne 0) { throw 'GitHub Release creation failed' }
@@ -493,7 +493,7 @@ dev/debug 包已完成：
 ### GitHub Release
 
 ```text
-My2FAuth v<version> 已正式发布：
+Vaultick v<version> 已正式发布：
 - 前端构建：通过
 - Rust 测试：通过（填写数量）
 - NSIS / MSI / updater 签名：已生成并核对

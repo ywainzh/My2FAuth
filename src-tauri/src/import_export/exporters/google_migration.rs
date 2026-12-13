@@ -273,7 +273,7 @@ mod tests {
     fn test_account(otp_type: OtpType) -> AccountDetail {
         AccountDetail {
             id: 7,
-            service: "My2FAuth-Test".to_string(),
+            service: "Vaultick-Test".to_string(),
             account_name: "test@example.com".to_string(),
             otp_type,
             algorithm: OtpAlgorithm::Sha1,

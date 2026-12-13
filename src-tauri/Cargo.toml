@@ -1,13 +1,13 @@
 [package]
-name = "my2fauth"
+name = "vaultick"
 version = "0.1.9"
-description = "受 2FAuth 启发的本地 Windows 桌面验证器"
-authors = ["My2FAuth"]
+description = "Vaultick 本地 Windows 桌面验证器"
+authors = ["Vaultick"]
 edition = "2021"
 rust-version = "1.80"
 
 [lib]
-name = "my2fauth_lib"
+name = "vaultick_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

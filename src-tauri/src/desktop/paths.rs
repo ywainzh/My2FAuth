@@ -27,14 +27,14 @@ pub fn backup_dir() -> Result<PathBuf> {
 pub fn backup_file_path(reason: &str) -> Result<PathBuf> {
     let label = sanitize_backup_label(reason);
     let stamp = backup_timestamp_slug();
-    Ok(backup_dir()?.join(format!("my2fauth-{stamp}-{label}.sqlite3")))
+    Ok(backup_dir()?.join(format!("vaultick-{stamp}-{label}.sqlite3")))
 }
 
 /// Creates and returns a dedicated multi-format backup folder for a reason label.
 pub fn backup_bundle_dir(reason: &str) -> Result<PathBuf> {
     let label = sanitize_backup_label(reason);
     let stamp = backup_timestamp_slug();
-    let dir = backup_dir()?.join(format!("my2fauth-{stamp}-{label}"));
+    let dir = backup_dir()?.join(format!("vaultick-{stamp}-{label}"));
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }

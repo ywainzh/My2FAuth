@@ -5,7 +5,7 @@ use thiserror::Error;
 /// Convenient result alias used by backend modules.
 pub type Result<T> = std::result::Result<T, AppError>;
 
-/// Structured errors raised by the My2FAuth backend.
+/// Structured errors raised by the Vaultick backend.
 #[derive(Debug, Error)]
 pub enum AppError {
     /// A database operation failed.

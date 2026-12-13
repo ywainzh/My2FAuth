@@ -1,5 +1,5 @@
 #![deny(missing_docs)]
-//! My2FAuth backend library.
+//! Vaultick backend library.
 //!
 //! This crate contains the Rust side of the Tauri desktop application,
 //! including local SQLite persistence, OTP generation, import/export,
@@ -25,7 +25,7 @@ use crate::state::AppState;
 
 /// Builds and runs the Tauri application.
 pub fn run() {
-    let db = open_database().expect("初始化 My2FAuth 数据库失败");
+    let db = open_database().expect("初始化 Vaultick 数据库失败");
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
@@ -39,7 +39,7 @@ pub fn run() {
             setup_tray(app)?;
             Ok(())
         })
-        .invoke_handler(crate::my2fauth_commands!())
+        .invoke_handler(crate::vaultick_commands!())
         .run(tauri::generate_context!())
-        .expect("error while running My2FAuth");
+        .expect("error while running Vaultick");
 }

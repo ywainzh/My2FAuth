@@ -12,7 +12,7 @@ pub mod settings;
 
 /// Registers all Tauri commands.
 #[macro_export]
-macro_rules! my2fauth_commands {
+macro_rules! vaultick_commands {
     () => {
         tauri::generate_handler![
             crate::commands::auth::get_app_status,

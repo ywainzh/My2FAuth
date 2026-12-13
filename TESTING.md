@@ -1,6 +1,6 @@
-# My2FAuth 测试说明
+# Vaultick 测试说明
 
-本文档说明 My2FAuth 的自动化测试、手动功能测试、桌面专项测试和覆盖率检查方式。
+本文档说明 Vaultick 的自动化测试、手动功能测试、桌面专项测试和覆盖率检查方式。
 
 ## 自动化测试
 
@@ -36,7 +36,7 @@ cd src-tauri
 
 账户名：`test@example.com`
 
-发行方：`My2FAuth-Test`
+发行方：`Vaultick-Test`
 
 算法：SHA1，TOTP，30 秒步长，6 位数字
 
@@ -49,15 +49,15 @@ STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH
 otpauth URI：
 
 ```text
-otpauth://totp/My2FAuth-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH&issuer=My2FAuth-Test
+otpauth://totp/Vaultick-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34RY4AHTH&issuer=Vaultick-Test
 ```
 
 扫码交叉验证：
 
-- [ ] 将上方 URI 转成二维码并在 My2FAuth 中扫码导入。
+- [ ] 将上方 URI 转成二维码并在 Vaultick 中扫码导入。
 - [ ] 在 Google Authenticator 中用“手动输入密钥”添加同一个 Secret。
 - [ ] 同一时间窗口内逐位比对两个应用的 6 位验证码。
-- [ ] 从 My2FAuth 导出 otpauth URI 或 2FAuth JSON，并用 Aegis 等工具验证能识别导入。
+- [ ] 从 Vaultick 导出 otpauth URI 或 2FAuth JSON，并用 Aegis 等工具验证能识别导入。
 
 ## 边界与异常测试
 
@@ -71,11 +71,11 @@ otpauth://totp/My2FAuth-Test:test%40example.com?secret=STXDYFJNRFPLPZWK6XGDAKM34
 ## 桌面专项测试
 
 - [ ] 冷启动耗时小于 1 秒，记录 CPU、内存、磁盘类型和 Windows 版本。
-- [ ] 静置内存小于 100 MB，可用任务管理器或 `tasklist /FI "IMAGENAME eq my2fauth.exe"` 记录。
+- [ ] 静置内存小于 100 MB，可用任务管理器或 `tasklist /FI "IMAGENAME eq vaultick.exe"` 记录。
 - [ ] 最小化到托盘后，从托盘恢复窗口，当前页面和账户状态保持正常。
 - [ ] 开机自启开启/关闭后，重启 Windows 验证状态生效。
-- [ ] 卸载应用后，确认 `%APPDATA%\My2FAuth` 数据保留策略符合预期。当前策略建议默认保留本地数据库，避免卸载误删验证码密钥。
-- [ ] 直接运行 `src-tauri\target\debug\my2fauth.exe` 时不应弹出额外终端窗口。
+- [ ] 卸载应用后，确认 `%APPDATA%\Vaultick` 数据保留策略符合预期。当前策略建议默认保留本地数据库，避免卸载误删验证码密钥。
+- [ ] 直接运行 `src-tauri\target\debug\vaultick.exe` 时不应弹出额外终端窗口。
 
 ## 覆盖率
 

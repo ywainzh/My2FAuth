@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn svg_data_url_contains_rendered_qr_image() {
         let data_url = encode_svg_data_url(
-            "otpauth://totp/My2FAuth:test?secret=JBSWY3DPEHPK3PXP&issuer=My2FAuth",
+            "otpauth://totp/Vaultick:test?secret=JBSWY3DPEHPK3PXP&issuer=Vaultick",
         )
         .unwrap();
         let encoded = data_url
@@ -85,7 +85,7 @@ mod tests {
 
     #[test]
     fn png_qr_round_trips_through_decoder() {
-        let payload = "otpauth://totp/My2FAuth:test?secret=JBSWY3DPEHPK3PXP&issuer=My2FAuth";
+        let payload = "otpauth://totp/Vaultick:test?secret=JBSWY3DPEHPK3PXP&issuer=Vaultick";
         let bytes = encode_png(payload).unwrap();
         let dir = tempdir().unwrap();
         let file = dir.path().join("qr.png");

@@ -5,7 +5,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::error::{desktop_error, Result};
 
-/// Enables or disables launching My2FAuth when Windows starts.
+/// Enables or disables launching Vaultick when Windows starts.
 pub fn set_autostart(app: &AppHandle, enabled: bool) -> Result<bool> {
     let manager = app.autolaunch();
     if enabled {

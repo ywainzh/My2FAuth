@@ -4,7 +4,7 @@
       <div class="settings-section">
         <div class="settings-section-heading settings-heading-compact">
           <h2>软件更新</h2>
-          <span class="settings-version">My2FAuth {{ updates.currentVersion || '-' }}</span>
+          <span class="settings-version">Vaultick {{ updates.currentVersion || '-' }}</span>
         </div>
         <div class="settings-row settings-update-row">
           <div class="settings-row-copy">

@@ -2379,46 +2379,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084"
 
 [[package]]
-name = "my2fauth"
-version = "0.1.9"
-dependencies = [
- "aes-gcm",
- "argon2",
- "base64 0.22.1",
- "data-encoding",
- "dirs-next",
- "hex",
- "hmac",
- "image",
- "prost",
- "prost-build",
- "protoc-bin-vendored",
- "qrcode",
- "rand 0.8.6",
- "reqwest 0.12.28",
- "rqrr",
- "rusqlite",
- "rxing",
- "scrypt",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-dialog",
- "tauri-plugin-process",
- "tauri-plugin-updater",
- "tempfile",
- "thiserror 2.0.18",
- "time",
- "url",
- "urlencoding",
- "zeroize",
-]
-
-[[package]]
 name = "ndk"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5190,6 +5150,46 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "vaultick"
+version = "0.1.9"
+dependencies = [
+ "aes-gcm",
+ "argon2",
+ "base64 0.22.1",
+ "data-encoding",
+ "dirs-next",
+ "hex",
+ "hmac",
+ "image",
+ "prost",
+ "prost-build",
+ "protoc-bin-vendored",
+ "qrcode",
+ "rand 0.8.6",
+ "reqwest 0.12.28",
+ "rqrr",
+ "rusqlite",
+ "rxing",
+ "scrypt",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
+ "tauri-plugin-process",
+ "tauri-plugin-updater",
+ "tempfile",
+ "thiserror 2.0.18",
+ "time",
+ "url",
+ "urlencoding",
+ "zeroize",
 ]
 
 [[package]]

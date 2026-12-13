@@ -286,7 +286,7 @@ mod tests {
 
     fn test_account() -> AccountUpsert {
         AccountUpsert {
-            service: "My2FAuth-Test".to_string(),
+            service: "Vaultick-Test".to_string(),
             account_name: "test@example.com".to_string(),
             otp_type: OtpType::Totp,
             secret: TEST_SECRET.to_string(),

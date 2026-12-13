@@ -1,5 +1,5 @@
 param(
-  [string]$ExecutablePath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'src-tauri\target\debug\my2fauth.exe'),
+  [string]$ExecutablePath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'src-tauri\target\debug\vaultick.exe'),
   [int]$TimeoutSeconds = 10
 )
 

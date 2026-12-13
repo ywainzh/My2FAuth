@@ -1,22 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
-  <title id="title">My2FAuth</title>
-  <rect x="48" y="48" width="928" height="928" rx="224" fill="#1769E0" />
-  <rect x="76" y="76" width="872" height="872" rx="196" fill="none" stroke="#73B7FF" stroke-width="20" opacity="0.7" />
-  <path
-    d="M340 444V330C340 222 417 148 512 148C607 148 684 222 684 330V444"
-    fill="none"
-    stroke="#F8FBFF"
-    stroke-width="76"
-    stroke-linecap="round"
-  />
-  <rect x="232" y="410" width="560" height="404" rx="112" fill="#F8FBFF" />
-  <circle cx="512" cy="612" r="126" fill="#DCEEFF" stroke="#1769E0" stroke-width="28" />
-  <path
-    d="M436 612L493 669L602 548"
-    fill="none"
-    stroke="#0B57B7"
-    stroke-width="48"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep obsidian-indigo squircle background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b1838"/>
+      <stop offset="52%" stop-color="#121226"/>
+      <stop offset="100%" stop-color="#0b0c1a"/>
+    </linearGradient>
+    <!-- Subtle inner top highlight for depth -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#6366f1" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.25"/>
+    </linearGradient>
+    <!-- Left blade: neon violet to electric blue -->
+    <linearGradient id="leftBlade" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="48%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <!-- Right blade (Tick): luminous lavender-pink to vivid violet -->
+    <linearGradient id="rightBlade" x1="85%" y1="5%" x2="20%" y2="95%">
+      <stop offset="0%" stop-color="#f0abfc"/>
+      <stop offset="45%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#7c3aed" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="6"/>
+
+  <!-- Minimalist twin-blade V + Tick mark -->
+  <g filter="url(#glow)">
+    <!-- Left curved wing (Vault V left stroke) -->
+    <path
+      d="M 134 148
+         C 134 136, 146 130, 157 136
+         L 216 172
+         C 234 183, 244 202, 244 223
+         L 244 336
+         C 244 352, 224 359, 213 347
+         L 146 270
+         C 138 261, 134 249, 134 237
+         Z"
+      fill="url(#leftBlade)"
+    />
+    <!-- Right sweeping tick wing (Tick check stroke) -->
+    <path
+      d="M 378 134
+         C 387 126, 401 133, 399 146
+         L 382 232
+         C 379 248, 371 262, 359 273
+         L 264 366
+         C 254 376, 238 369, 238 355
+         L 238 288
+         C 238 272, 245 256, 257 245
+         Z"
+      fill="url(#rightBlade)"
+    />
+  </g>
 </svg>

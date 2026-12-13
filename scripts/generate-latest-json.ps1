@@ -11,7 +11,7 @@ param(
   [Parameter(Mandatory = $true)]
   [string]$OutputPath,
 
-  [string]$Notes = "My2FAuth Windows desktop update."
+  [string]$Notes = "Vaultick Windows desktop update."
 )
 
 $ErrorActionPreference = "Stop"

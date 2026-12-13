@@ -17,7 +17,7 @@ use crate::error::{AppError, Result};
 
 /// Default remote icon registry manifest URL on GitHub.
 pub const DEFAULT_REMOTE_ICON_MANIFEST_URL: &str =
-    "https://raw.githubusercontent.com/ywainzh/My2FAuth/main/icons-registry/manifest.json";
+    "https://raw.githubusercontent.com/ywainzh/Vaultick/main/icons-registry/manifest.json";
 
 const MAX_ICON_BYTES: usize = 2 * 1024 * 1024;
 const MAX_RASTER_DIMENSION: u32 = 128;
@@ -300,7 +300,7 @@ pub fn sync_remote_icons(
 fn build_http_client() -> Result<Client> {
     Client::builder()
         .timeout(Duration::from_secs(12))
-        .user_agent("My2FAuth-IconFetcher/1.0")
+        .user_agent("Vaultick-IconFetcher/1.0")
         .build()
         .map_err(|err| AppError::Desktop(format!("初始化网络客户端失败：{err}")))
 }

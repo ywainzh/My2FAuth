@@ -8,7 +8,7 @@ use crate::error::{desktop_error, Result};
 
 /// Creates the application tray icon and menu.
 pub fn setup_tray(app: &mut App) -> Result<()> {
-    let show = MenuItem::with_id(app, "show", "显示 My2FAuth", true, None::<&str>)
+    let show = MenuItem::with_id(app, "show", "显示 Vaultick", true, None::<&str>)
         .map_err(desktop_error)?;
     let hide = MenuItem::with_id(app, "hide", "隐藏到托盘", true, None::<&str>)
         .map_err(desktop_error)?;
@@ -20,7 +20,7 @@ pub fn setup_tray(app: &mut App) -> Result<()> {
         .icon(app.default_window_icon().cloned().ok_or_else(|| {
             crate::error::AppError::Desktop("缺少应用图标".to_string())
         })?)
-        .tooltip("My2FAuth 本地验证器")
+        .tooltip("Vaultick 本地验证器")
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => {
                 let _ = show_main_window(app);

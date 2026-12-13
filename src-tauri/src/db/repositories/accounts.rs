@@ -628,7 +628,7 @@ mod duplicate_tests {
 
     fn test_account(secret: &str) -> AccountUpsert {
         AccountUpsert {
-            service: "My2FAuth-Test".to_string(),
+            service: "Vaultick-Test".to_string(),
             account_name: "test@example.com".to_string(),
             otp_type: OtpType::Totp,
             secret: secret.to_string(),

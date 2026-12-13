@@ -1,8 +1,8 @@
 <template>
   <main class="unlock-screen">
     <section class="unlock-panel">
-      <div class="brand-mark large"><img :src="appLogo" alt="My2FAuth" /></div>
-      <h1>{{ initialized ? '解锁 My2FAuth' : '创建本地保险库' }}</h1>
+      <div class="brand-mark large"><img :src="appLogo" alt="Vaultick" /></div>
+      <h1>{{ initialized ? '解锁 Vaultick' : '创建本地保险库' }}</h1>
       <p>{{ initialized ? '输入主密码以打开此本地保险库。' : '你的数据会保存在当前 Windows 账户下的单个 SQLite 文件中。' }}</p>
       <form @submit.prevent="submit">
         <label v-if="!initialized">

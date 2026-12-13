@@ -2,9 +2,9 @@ use std::io::Cursor;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
-use my2fauth_lib::db::migrations::run_migrations;
-use my2fauth_lib::db::repositories::icons;
-use my2fauth_lib::icons::store::store_uploaded_icon;
+use vaultick_lib::db::migrations::run_migrations;
+use vaultick_lib::db::repositories::icons;
+use vaultick_lib::icons::store::store_uploaded_icon;
 use rusqlite::{params, Connection};
 
 #[test]
