@@ -520,13 +520,16 @@ small {
 
 .google-qr-icon > img {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid #ffffff;
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  padding: 1.5px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--bg-card);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
 .management-qr-frame {
