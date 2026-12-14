@@ -1,6 +1,6 @@
 [package]
 name = "vaultick"
-version = "0.1.10"
+version = "0.1.11"
 description = "Vaultick 本地 Windows 桌面验证器"
 authors = ["Vaultick"]
 edition = "2021"
@@ -28,6 +28,8 @@ prost = "0.13"
 qrcode = "0.14"
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+# Enable Windows system proxy discovery for the updater's reqwest 0.13 client.
+reqwest_updater = { package = "reqwest", version = "0.13", default-features = false, features = ["system-proxy"] }
 rqrr = "0.8"
 rxing = { version = "0.9", default-features = false, features = ["qrcode", "decoders", "multi_barcode_readers", "encoding_rs"] }
 rusqlite = { version = "0.32", features = ["bundled", "chrono"] }
